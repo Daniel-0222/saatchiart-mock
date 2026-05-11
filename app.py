@@ -55,6 +55,22 @@ COLLECTION_GRADIENTS = [
     "linear-gradient(135deg, #34495e 0%, #7f8c8d 40%, #f39c12 100%)",
 ]
 
+PRICE_FILTERS = {
+    "under500": (None, 500),
+    "500-1000": (500, 1000),
+    "1000-2500": (1000, 2500),
+    "2500-5000": (2500, 5000),
+    "5000-10000": (5000, 10000),
+    "over10000": (10000, None),
+}
+
+SIZE_FILTERS_INCHES = {
+    "small": (None, 16),
+    "medium": (16, 40),
+    "large": (40, 60),
+    "oversized": (60, None),
+}
+
 
 def _artwork_presenter(artwork):
     """Convert an Artwork model instance to a dict suitable for templates."""
@@ -123,6 +139,42 @@ def _cart_count():
     if not sid:
         return 0
     return CartItem.query.filter_by(user_session=sid).count()
+
+
+def _selected_args(name):
+    """Return non-empty repeated query parameter values."""
+    return [value for value in request.args.getlist(name) if value]
+
+
+def _price_range_condition(price_range):
+    """Build a SQLAlchemy condition for a named price filter."""
+    bounds = PRICE_FILTERS.get(price_range)
+    if not bounds:
+        return None
+    min_price, max_price = bounds
+    conditions = []
+    if min_price is not None:
+        conditions.append(Artwork.price >= min_price)
+    if max_price is not None:
+        conditions.append(Artwork.price <= max_price)
+    return db.and_(*conditions) if conditions else None
+
+
+def _size_range_condition(size_range):
+    """Build a condition using the largest artwork side measured in inches."""
+    bounds = SIZE_FILTERS_INCHES.get(size_range)
+    if not bounds:
+        return None
+    min_inches, max_inches = bounds
+    min_cm = min_inches * 2.54 if min_inches is not None else None
+    max_cm = max_inches * 2.54 if max_inches is not None else None
+
+    conditions = []
+    if min_cm is not None:
+        conditions.append(db.or_(Artwork.width_cm >= min_cm, Artwork.height_cm >= min_cm))
+    if max_cm is not None:
+        conditions.append(db.and_(Artwork.width_cm <= max_cm, Artwork.height_cm <= max_cm))
+    return db.and_(*conditions) if conditions else None
 
 
 # ---------------------------------------------------------------------------
@@ -373,11 +425,14 @@ def create_app(config_name=None):
             )
 
         # Apply additional search filters
-        category_filter = request.args.get("category")
-        if category_filter:
-            cat = Category.query.filter_by(slug=category_filter).first()
-            if cat:
-                query = query.filter_by(category_id=cat.id)
+        category_filters = _selected_args("category")
+        if category_filters:
+            category_ids = [
+                category.id
+                for category in Category.query.filter(Category.slug.in_(category_filters)).all()
+            ]
+            if category_ids:
+                query = query.filter(Artwork.category_id.in_(category_ids))
 
         min_price = request.args.get("min_price", type=float)
         max_price = request.args.get("max_price", type=float)
@@ -386,9 +441,20 @@ def create_app(config_name=None):
         if max_price is not None:
             query = query.filter(Artwork.price <= max_price)
 
-        medium_filter = request.args.get("medium")
-        if medium_filter:
-            query = query.filter(Artwork.medium.ilike(f"%{medium_filter}%"))
+        price_filters = _selected_args("price")
+        price_conditions = [
+            condition for condition in (_price_range_condition(value) for value in price_filters)
+            if condition is not None
+        ]
+        if price_conditions:
+            query = query.filter(db.or_(*price_conditions))
+
+        medium_filters = _selected_args("medium")
+        if medium_filters:
+            query = query.filter(db.or_(*[
+                Artwork.medium.ilike(f"%{medium_filter}%")
+                for medium_filter in medium_filters
+            ]))
 
         style_filter = request.args.get("style")
         if style_filter:
@@ -397,6 +463,14 @@ def create_app(config_name=None):
         orientation_filter = request.args.get("orientation")
         if orientation_filter:
             query = query.filter_by(orientation=orientation_filter)
+
+        size_filters = _selected_args("size")
+        size_conditions = [
+            condition for condition in (_size_range_condition(value) for value in size_filters)
+            if condition is not None
+        ]
+        if size_conditions:
+            query = query.filter(db.or_(*size_conditions))
 
         # Sorting
         sort = request.args.get("sort", "relevance")
@@ -417,6 +491,13 @@ def create_app(config_name=None):
             query=q,
             results=[_artwork_presenter(a) for a in results] if (q or results) else None,
             result_count=f"{result_count:,}",
+            selected_filters={
+                "category": set(category_filters),
+                "price": set(price_filters),
+                "medium": set(medium_filters),
+                "size": set(size_filters),
+                "sort": sort,
+            },
         )
 
     # --- Cart ---

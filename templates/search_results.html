@@ -190,19 +190,22 @@
         <p class="search-result-count">{{ result_count|default('238') }} results found</p>
     </div>
 
+    {% set selected = selected_filters|default({'category': [], 'price': [], 'medium': [], 'size': [], 'sort': 'relevance'}) %}
     <div class="search-layout">
         <!-- Filter Sidebar -->
         <aside class="filter-sidebar" id="filterSidebar">
+            <form id="searchFiltersForm" method="get" action="{{ url_for('search_results') }}">
+                <input type="hidden" name="q" value="{{ query|default('') }}">
             <div class="filter-section">
                 <div class="filter-header" onclick="toggleFilter(this)">
                     <span>Category</span>
                     <span class="toggle-icon">&minus;</span>
                 </div>
                 <div class="filter-options">
-                    <label><input type="checkbox" name="category" value="paintings" checked> Paintings</label>
-                    <label><input type="checkbox" name="category" value="photography"> Photography</label>
-                    <label><input type="checkbox" name="category" value="drawings"> Drawings</label>
-                    <label><input type="checkbox" name="category" value="prints"> Prints</label>
+                    <label><input type="checkbox" name="category" value="paintings" onchange="this.form.submit()" {% if 'paintings' in selected.category %}checked{% endif %}> Paintings</label>
+                    <label><input type="checkbox" name="category" value="photography" onchange="this.form.submit()" {% if 'photography' in selected.category %}checked{% endif %}> Photography</label>
+                    <label><input type="checkbox" name="category" value="drawings" onchange="this.form.submit()" {% if 'drawings' in selected.category %}checked{% endif %}> Drawings</label>
+                    <label><input type="checkbox" name="category" value="prints" onchange="this.form.submit()" {% if 'prints' in selected.category %}checked{% endif %}> Prints</label>
                 </div>
             </div>
 
@@ -212,12 +215,12 @@
                     <span class="toggle-icon">&minus;</span>
                 </div>
                 <div class="filter-options">
-                    <label><input type="checkbox" name="price" value="under500"> Under $500</label>
-                    <label><input type="checkbox" name="price" value="500-1000"> $500 - $1,000</label>
-                    <label><input type="checkbox" name="price" value="1000-2500"> $1,000 - $2,500</label>
-                    <label><input type="checkbox" name="price" value="2500-5000"> $2,500 - $5,000</label>
-                    <label><input type="checkbox" name="price" value="5000-10000"> $5,000 - $10,000</label>
-                    <label><input type="checkbox" name="price" value="over10000"> $10,000+</label>
+                    <label><input type="checkbox" name="price" value="under500" onchange="this.form.submit()" {% if 'under500' in selected.price %}checked{% endif %}> Under $500</label>
+                    <label><input type="checkbox" name="price" value="500-1000" onchange="this.form.submit()" {% if '500-1000' in selected.price %}checked{% endif %}> $500 - $1,000</label>
+                    <label><input type="checkbox" name="price" value="1000-2500" onchange="this.form.submit()" {% if '1000-2500' in selected.price %}checked{% endif %}> $1,000 - $2,500</label>
+                    <label><input type="checkbox" name="price" value="2500-5000" onchange="this.form.submit()" {% if '2500-5000' in selected.price %}checked{% endif %}> $2,500 - $5,000</label>
+                    <label><input type="checkbox" name="price" value="5000-10000" onchange="this.form.submit()" {% if '5000-10000' in selected.price %}checked{% endif %}> $5,000 - $10,000</label>
+                    <label><input type="checkbox" name="price" value="over10000" onchange="this.form.submit()" {% if 'over10000' in selected.price %}checked{% endif %}> $10,000+</label>
                 </div>
             </div>
 
@@ -227,10 +230,10 @@
                     <span class="toggle-icon">&minus;</span>
                 </div>
                 <div class="filter-options">
-                    <label><input type="checkbox" name="medium" value="acrylic"> Acrylic</label>
-                    <label><input type="checkbox" name="medium" value="oil"> Oil</label>
-                    <label><input type="checkbox" name="medium" value="watercolor"> Watercolor</label>
-                    <label><input type="checkbox" name="medium" value="mixed-media"> Mixed Media</label>
+                    <label><input type="checkbox" name="medium" value="acrylic" onchange="this.form.submit()" {% if 'acrylic' in selected.medium %}checked{% endif %}> Acrylic</label>
+                    <label><input type="checkbox" name="medium" value="oil" onchange="this.form.submit()" {% if 'oil' in selected.medium %}checked{% endif %}> Oil</label>
+                    <label><input type="checkbox" name="medium" value="watercolor" onchange="this.form.submit()" {% if 'watercolor' in selected.medium %}checked{% endif %}> Watercolor</label>
+                    <label><input type="checkbox" name="medium" value="mixed-media" onchange="this.form.submit()" {% if 'mixed-media' in selected.medium %}checked{% endif %}> Mixed Media</label>
                 </div>
             </div>
 
@@ -240,12 +243,13 @@
                     <span class="toggle-icon">&minus;</span>
                 </div>
                 <div class="filter-options">
-                    <label><input type="checkbox" name="size" value="small"> Small (Under 16 in)</label>
-                    <label><input type="checkbox" name="size" value="medium"> Medium (16-40 in)</label>
-                    <label><input type="checkbox" name="size" value="large"> Large (40-60 in)</label>
-                    <label><input type="checkbox" name="size" value="oversized"> Oversized (60+ in)</label>
+                    <label><input type="checkbox" name="size" value="small" onchange="this.form.submit()" {% if 'small' in selected.size %}checked{% endif %}> Small (Under 16 in)</label>
+                    <label><input type="checkbox" name="size" value="medium" onchange="this.form.submit()" {% if 'medium' in selected.size %}checked{% endif %}> Medium (16-40 in)</label>
+                    <label><input type="checkbox" name="size" value="large" onchange="this.form.submit()" {% if 'large' in selected.size %}checked{% endif %}> Large (40-60 in)</label>
+                    <label><input type="checkbox" name="size" value="oversized" onchange="this.form.submit()" {% if 'oversized' in selected.size %}checked{% endif %}> Oversized (60+ in)</label>
                 </div>
             </div>
+            </form>
         </aside>
 
         <!-- Search Content -->
@@ -266,11 +270,11 @@
                         </svg>
                         Filters
                     </button>
-                    <select class="sort-select" name="sort" style="padding: 8px 32px 8px 12px; border: 1px solid var(--border-color); font-size: 0.85rem; appearance: none; -webkit-appearance: none; background: #fff url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23666%27 stroke-width=%272%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E') no-repeat right 10px center;">
-                        <option value="relevance">Relevance</option>
-                        <option value="newest">Newest</option>
-                        <option value="price-low">Price: Low to High</option>
-                        <option value="price-high">Price: High to Low</option>
+                    <select class="sort-select" name="sort" form="searchFiltersForm" onchange="this.form.submit()" style="padding: 8px 32px 8px 12px; border: 1px solid var(--border-color); font-size: 0.85rem; appearance: none; -webkit-appearance: none; background: #fff url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23666%27 stroke-width=%272%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E') no-repeat right 10px center;">
+                        <option value="relevance" {% if selected.sort == 'relevance' %}selected{% endif %}>Relevance</option>
+                        <option value="newest" {% if selected.sort == 'newest' %}selected{% endif %}>Newest</option>
+                        <option value="price-low" {% if selected.sort == 'price-low' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price-high" {% if selected.sort == 'price-high' %}selected{% endif %}>Price: High to Low</option>
                     </select>
                 </div>
             </div>
