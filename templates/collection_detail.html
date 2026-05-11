@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}{{ collection.name|default('Bold Abstracts') }} Collection{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .collection-detail-page {
+        padding: 0 0 80px;
+    }
+
+    /* Collection Hero */
+    .collection-hero {
+        position: relative;
+        height: 360px;
+        overflow: hidden;
+        margin-bottom: 48px;
+    }
+
+    .collection-hero-bg {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: {{ collection.placeholder_gradient|default('linear-gradient(135deg, #e74c3c 0%, #f39c12 50%, #3498db 100%)') }};
+    }
+
+    .collection-hero-overlay {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+    }
+
+    .collection-hero-content {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 0 40px;
+        width: 100%;
+        color: #fff;
+    }
+
+    .collection-hero-tag {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+        opacity: 0.8;
+    }
+
+    .collection-hero-title {
+        font-family: var(--serif-font);
+        font-size: 2.5rem;
+        font-weight: 400;
+        margin-bottom: 12px;
+    }
+
+    .collection-hero-desc {
+        font-size: 1.05rem;
+        max-width: 600px;
+        line-height: 1.6;
+        opacity: 0.9;
+        margin-bottom: 12px;
+    }
+
+    .collection-hero-count {
+        font-size: 0.85rem;
+        opacity: 0.7;
+    }
+
+    /* Collection Content */
+    .collection-content {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 0 40px;
+    }
+
+    .collection-sort-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 32px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .collection-meta {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    @media (max-width: 768px) {
+        .collection-hero {
+            height: 260px;
+        }
+
+        .collection-hero-content {
+            padding: 0 16px;
+        }
+
+        .collection-hero-title {
+            font-size: 1.75rem;
+        }
+
+        .collection-content {
+            padding: 0 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Collection Hero -->
+<div class="collection-hero">
+    <div class="collection-hero-bg"></div>
+    <div class="collection-hero-overlay">
+        <div class="collection-hero-content">
+            <div class="collection-hero-tag">Curated Collection</div>
+            <h1 class="collection-hero-title">{{ collection.name|default('Bold Abstracts') }}</h1>
+            <p class="collection-hero-desc">{{ collection.description|default('A dynamic selection of abstract artworks that push boundaries with bold colors, energetic compositions, and innovative techniques.') }}</p>
+            <span class="collection-hero-count">{{ collection.count|default('124') }} artworks</span>
+        </div>
+    </div>
+</div>
+
+<!-- Breadcrumb -->
+<div class="collection-content">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('index') }}">Home</a>
+        <span class="separator">/</span>
+        <a href="{{ url_for('collections') }}">Collections</a>
+        <span class="separator">/</span>
+        <span>{{ collection.name|default('Bold Abstracts') }}</span>
+    </nav>
+
+    <!-- Sort Bar -->
+    <div class="collection-sort-bar">
+        <span class="collection-meta">{{ collection.count|default('124') }} artworks in this collection</span>
+        <select class="sort-select" name="sort" style="padding: 8px 32px 8px 12px; border: 1px solid var(--border-color); font-size: 0.85rem; appearance: none; -webkit-appearance: none; background: #fff url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23666%27 stroke-width=%272%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E') no-repeat right 10px center;">
+            <option value="curated">Curated Order</option>
+            <option value="newest">Newest</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+        </select>
+    </div>
+
+    <!-- Artworks Grid -->
+    <div class="artwork-grid">
+        {% if artworks %}
+            {% for artwork in artworks %}
+            <div class="artwork-card">
+                <a href="{{ url_for('artwork_detail', artwork_id=artwork.id) }}">
+                    <div class="artwork-card-image" style="background: {{ artwork.placeholder_gradient }};">
+                        <div class="placeholder-art">{{ artwork.dimensions }}</div>
+                    </div>
+                </a>
+                <div class="artwork-card-favorite" title="Add to Favorites">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </div>
+                <div class="artwork-card-info">
+                    <div class="artwork-card-title">{{ artwork.title }}</div>
+                    <div class="artwork-card-artist"><a href="{{ url_for('artist_profile', artist_id=artwork.artist_id) }}">{{ artwork.artist_name }}</a></div>
+                    <div class="artwork-card-price">${{ '{:,.0f}'.format(artwork.price) }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            {% set coll_artworks = [
+                {'title': 'Color Explosion', 'artist': 'Carlos Rivera', 'price': '6,200', 'gradient': 'linear-gradient(135deg, #e74c3c 0%, #f39c12 50%, #9b59b6 100%)', 'dim': '48 x 60 in'},
+                {'title': 'Rhythmic Motion', 'artist': 'Yuki Tanaka', 'price': '3,800', 'gradient': 'linear-gradient(135deg, #3498db 0%, #2ecc71 50%, #f1c40f 100%)', 'dim': '36 x 36 in'},
+                {'title': 'Bold Statement', 'artist': 'Sofia Andersson', 'price': '4,500', 'gradient': 'linear-gradient(135deg, #e74c3c 0%, #c0392b 50%, #2c3e50 100%)', 'dim': '40 x 60 in'},
+                {'title': 'Energetic Fields', 'artist': 'Leo Nakamura', 'price': '2,900', 'gradient': 'linear-gradient(135deg, #f39c12 0%, #e67e22 50%, #d35400 100%)', 'dim': '30 x 40 in'},
+                {'title': 'Abstract Joy', 'artist': 'Amara Okafor', 'price': '3,500', 'gradient': 'linear-gradient(135deg, #1abc9c 0%, #3498db 50%, #9b59b6 100%)', 'dim': '36 x 48 in'},
+                {'title': 'Vibrant Pulse', 'artist': 'Elena Morozova', 'price': '4,100', 'gradient': 'linear-gradient(135deg, #ff6b6b 0%, #ffa07a 50%, #ffd93d 100%)', 'dim': '40 x 50 in'},
+                {'title': 'Dynamic Space', 'artist': 'James Chen', 'price': '2,200', 'gradient': 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)', 'dim': '24 x 30 in'},
+                {'title': 'Chromatic Dance', 'artist': 'Ingrid Berg', 'price': '5,600', 'gradient': 'linear-gradient(135deg, #2c3e50 0%, #e74c3c 40%, #f39c12 80%, #2ecc71 100%)', 'dim': '48 x 48 in'}
+            ] %}
+            {% for art in coll_artworks %}
+            <div class="artwork-card">
+                <a href="{{ url_for('artwork_detail', artwork_id=loop.index) }}">
+                    <div class="artwork-card-image" style="background: {{ art.gradient }};">
+                        <div class="placeholder-art">{{ art.dim }}</div>
+                    </div>
+                </a>
+                <div class="artwork-card-favorite" title="Add to Favorites">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </div>
+                <div class="artwork-card-info">
+                    <div class="artwork-card-title">{{ art.title }}</div>
+                    <div class="artwork-card-artist"><a href="{{ url_for('artist_profile', artist_id=loop.index) }}">{{ art.artist }}</a></div>
+                    <div class="artwork-card-price">${{ art.price }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        <span class="active">1</span>
+        <a href="?page=2">2</a>
+        <a href="?page=3">3</a>
+        <a href="?page=4">4</a>
+        <a href="?page=2">&raquo;</a>
+    </div>
+</div>
+{% endblock %}

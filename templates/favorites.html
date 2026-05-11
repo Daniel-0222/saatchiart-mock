@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}My Favorites{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .favorites-page {
+        padding: 40px 0 80px;
+    }
+
+    .favorites-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 40px;
+    }
+
+    .favorites-title {
+        font-family: var(--serif-font);
+        font-size: 2rem;
+        font-weight: 400;
+    }
+
+    .favorites-count {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .favorites-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    /* Favorites Grid - slightly modified artwork-grid */
+    .favorites-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+    }
+
+    .favorite-card {
+        position: relative;
+        transition: var(--transition);
+    }
+
+    .favorite-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--hover-shadow);
+    }
+
+    .favorite-card-image {
+        position: relative;
+        width: 100%;
+        padding-top: 120%;
+        overflow: hidden;
+    }
+
+    .favorite-card-image .placeholder-art {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        color: rgba(255,255,255,0.6);
+    }
+
+    .favorite-card-remove {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 32px;
+        height: 32px;
+        background: rgba(255,255,255,0.9);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0;
+        transition: var(--transition);
+        border: none;
+    }
+
+    .favorite-card:hover .favorite-card-remove {
+        opacity: 1;
+    }
+
+    .favorite-card-remove svg {
+        color: #c0392b;
+    }
+
+    .favorite-card-info {
+        padding: 12px 0;
+    }
+
+    .favorite-card-title {
+        font-size: 0.875rem;
+        font-weight: 400;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .favorite-card-artist {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+
+    .favorite-card-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .favorite-card-price {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+
+    .add-to-cart-btn {
+        padding: 6px 14px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: var(--accent-black);
+        color: #fff;
+        border: 1px solid var(--accent-black);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .add-to-cart-btn:hover {
+        background: #333;
+    }
+
+    /* Empty State */
+    .favorites-empty {
+        text-align: center;
+        padding: 100px 20px;
+    }
+
+    .favorites-empty svg {
+        width: 80px;
+        height: 80px;
+        color: var(--text-light);
+        margin-bottom: 24px;
+    }
+
+    .favorites-empty h3 {
+        font-family: var(--serif-font);
+        font-size: 1.5rem;
+        font-weight: 400;
+        margin-bottom: 12px;
+    }
+
+    .favorites-empty p {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        margin-bottom: 32px;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    @media (max-width: 1200px) {
+        .favorites-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .favorites-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .favorites-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container favorites-page">
+    <div class="favorites-header">
+        <div>
+            <h1 class="favorites-title">My Favorites</h1>
+            <p class="favorites-count">{{ favorites_count|default('6') }} saved artworks</p>
+        </div>
+        <div class="favorites-actions">
+            <select class="sort-select" name="sort" style="padding: 8px 32px 8px 12px; border: 1px solid var(--border-color); font-size: 0.85rem; appearance: none; -webkit-appearance: none; background: #fff url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23666%27 stroke-width=%272%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E') no-repeat right 10px center;">
+                <option value="newest">Recently Added</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+            </select>
+        </div>
+    </div>
+
+    {% if favorites is defined and favorites|length > 0 %}
+    <div class="favorites-grid">
+        {% for artwork in favorites %}
+        <div class="favorite-card">
+            <a href="{{ url_for('artwork_detail', artwork_id=artwork.id) }}">
+                <div class="favorite-card-image" style="background: {{ artwork.placeholder_gradient }};">
+                    <div class="placeholder-art">{{ artwork.dimensions }}</div>
+                </div>
+            </a>
+            <button class="favorite-card-remove" title="Remove from Favorites">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+            </button>
+            <div class="favorite-card-info">
+                <div class="favorite-card-title">{{ artwork.title }}</div>
+                <div class="favorite-card-artist">{{ artwork.artist_name }}</div>
+                <div class="favorite-card-bottom">
+                    <span class="favorite-card-price">${{ '{:,.0f}'.format(artwork.price) }}</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% elif show_empty is defined and show_empty %}
+    <!-- Empty State -->
+    <div class="favorites-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <h3>No favorites yet</h3>
+        <p>Start building your collection by saving artworks you love. Click the heart icon on any artwork to add it here.</p>
+        <a href="{{ url_for('index') }}" class="btn-primary">Explore Artworks</a>
+    </div>
+    {% else %}
+    <!-- Default demo favorites -->
+    <div class="favorites-grid">
+        {% set demo_favorites = [
+            {'title': 'Abstract Horizon', 'artist': 'Elena Morozova', 'price': '3,200', 'gradient': 'linear-gradient(135deg, #e8c4a0 0%, #d4956b 50%, #a0674a 100%)', 'dim': '36 x 48 in'},
+            {'title': 'Coastal Memories', 'artist': 'James Chen', 'price': '2,800', 'gradient': 'linear-gradient(135deg, #87ceeb 0%, #4682b4 50%, #2c5f7c 100%)', 'dim': '30 x 40 in'},
+            {'title': 'Garden Series No. 7', 'artist': 'Maria Santos', 'price': '5,100', 'gradient': 'linear-gradient(135deg, #6b8e23 0%, #9acd32 50%, #c5e17a 100%)', 'dim': '48 x 48 in'},
+            {'title': 'Nocturne in Blue', 'artist': 'Thomas Wright', 'price': '2,400', 'gradient': 'linear-gradient(135deg, #191970 0%, #000080 50%, #4169e1 100%)', 'dim': '30 x 36 in'},
+            {'title': 'Composition VIII', 'artist': 'Yuki Tanaka', 'price': '3,800', 'gradient': 'linear-gradient(135deg, #dc143c 0%, #ff6347 40%, #ffa07a 100%)', 'dim': '36 x 36 in'},
+            {'title': 'Still Morning', 'artist': 'Anna Kowalski', 'price': '1,600', 'gradient': 'linear-gradient(135deg, #deb887 0%, #c9a96e 50%, #b8956a 100%)', 'dim': '20 x 24 in'}
+        ] %}
+        {% for art in demo_favorites %}
+        <div class="favorite-card">
+            <a href="{{ url_for('artwork_detail', artwork_id=loop.index) }}">
+                <div class="favorite-card-image" style="background: {{ art.gradient }};">
+                    <div class="placeholder-art">{{ art.dim }}</div>
+                </div>
+            </a>
+            <button class="favorite-card-remove" title="Remove from Favorites">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+            </button>
+            <div class="favorite-card-info">
+                <div class="favorite-card-title">{{ art.title }}</div>
+                <div class="favorite-card-artist">{{ art.artist }}</div>
+                <div class="favorite-card-bottom">
+                    <span class="favorite-card-price">${{ art.price }}</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

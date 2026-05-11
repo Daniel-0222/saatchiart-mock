@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name|default('Paintings') }} for Sale{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .category-page {
+        padding: 0 0 64px;
+    }
+
+    .category-header {
+        padding: 40px 0 32px;
+        border-bottom: 1px solid var(--border-light);
+        margin-bottom: 32px;
+    }
+
+    .category-title {
+        font-family: var(--serif-font);
+        font-size: 2.25rem;
+        font-weight: 400;
+        margin-bottom: 8px;
+    }
+
+    .category-count {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .category-layout {
+        display: flex;
+        gap: 40px;
+    }
+
+    /* Sort Bar */
+    .sort-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .sort-bar-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .filter-toggle-btn {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border: 1px solid var(--border-color);
+        font-size: 0.85rem;
+        cursor: pointer;
+        background: #fff;
+    }
+
+    .sort-select {
+        padding: 8px 32px 8px 12px;
+        border: 1px solid var(--border-color);
+        font-size: 0.85rem;
+        color: var(--text-primary);
+        background: #fff;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+    }
+
+    .view-toggle {
+        display: flex;
+        gap: 4px;
+    }
+
+    .view-toggle button {
+        padding: 6px 10px;
+        border: 1px solid var(--border-color);
+        background: #fff;
+        cursor: pointer;
+        color: var(--text-secondary);
+    }
+
+    .view-toggle button.active {
+        background: var(--accent-black);
+        border-color: var(--accent-black);
+        color: #fff;
+    }
+
+    /* Category Content */
+    .category-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Price Range */
+    .price-range-inputs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-top: 8px;
+    }
+
+    .price-range-inputs input {
+        width: 80px;
+        padding: 6px 8px;
+        border: 1px solid var(--border-color);
+        font-size: 0.8rem;
+        text-align: center;
+    }
+
+    .price-range-inputs span {
+        color: var(--text-light);
+        font-size: 0.8rem;
+    }
+
+    /* Color Swatches */
+    .color-swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .color-swatch {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .color-swatch:hover,
+    .color-swatch.active {
+        border-color: var(--accent-black);
+    }
+
+    .active-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .active-filter-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        background: var(--bg-light-gray);
+        border: 1px solid var(--border-color);
+        font-size: 0.8rem;
+        border-radius: 2px;
+    }
+
+    .active-filter-tag .remove {
+        cursor: pointer;
+        font-size: 1rem;
+        line-height: 1;
+        color: var(--text-secondary);
+    }
+
+    .clear-filters {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        text-decoration: underline;
+        cursor: pointer;
+        background: none;
+        border: none;
+    }
+
+    @media (max-width: 768px) {
+        .category-layout {
+            flex-direction: column;
+        }
+
+        .filter-toggle-btn {
+            display: flex;
+        }
+
+        .filter-sidebar {
+            display: none;
+            width: 100%;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 24px;
+            margin-bottom: 24px;
+        }
+
+        .filter-sidebar.active {
+            display: block;
+        }
+
+        .sort-bar {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container category-page">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+        <a href="{{ url_for('index') }}">Home</a>
+        <span class="separator">/</span>
+        <span>{{ category.name|default('Paintings') }}</span>
+    </nav>
+
+    <!-- Category Header -->
+    <div class="category-header">
+        <h1 class="category-title">{{ category.name|default('Paintings') }}</h1>
+        <p class="category-count">{{ total_count|default('2,847') }} artworks available</p>
+    </div>
+
+    <div class="category-layout">
+        <!-- Filter Sidebar -->
+        <aside class="filter-sidebar" id="filterSidebar">
+            <!-- Price Range -->
+            <div class="filter-section">
+                <div class="filter-header" onclick="toggleFilter(this)">
+                    <span>Price Range</span>
+                    <span class="toggle-icon">&minus;</span>
+                </div>
+                <div class="filter-options">
+                    <div class="price-range-inputs">
+                        <input type="text" placeholder="$0" name="price_min">
+                        <span>to</span>
+                        <input type="text" placeholder="$25,000+" name="price_max">
+                    </div>
+                    <div style="margin-top: 12px;">
+                        <label><input type="checkbox" name="price" value="under500"> Under $500</label>
+                        <label><input type="checkbox" name="price" value="500-1000"> $500 - $1,000</label>
+                        <label><input type="checkbox" name="price" value="1000-2500"> $1,000 - $2,500</label>
+                        <label><input type="checkbox" name="price" value="2500-5000"> $2,500 - $5,000</label>
+                        <label><input type="checkbox" name="price" value="5000-10000"> $5,000 - $10,000</label>
+                        <label><input type="checkbox" name="price" value="over10000"> $10,000+</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medium -->
+            <div class="filter-section">
+                <div class="filter-header" onclick="toggleFilter(this)">
+                    <span>Medium</span>
+                    <span class="toggle-icon">&minus;</span>
+                </div>
+                <div class="filter-options">
+                    <label><input type="checkbox" name="medium" value="acrylic"> Acrylic</label>
+                    <label><input type="checkbox" name="medium" value="oil"> Oil</label>
+                    <label><input type="checkbox" name="medium" value="watercolor"> Watercolor</label>
+                    <label><input type="checkbox" name="medium" value="mixed-media"> Mixed Media</label>
+                    <label><input type="checkbox" name="medium" value="gouache"> Gouache</label>
+                    <label><input type="checkbox" name="medium" value="ink"> Ink</label>
+                    <label><input type="checkbox" name="medium" value="encaustic"> Encaustic</label>
+                </div>
+            </div>
+
+            <!-- Style -->
+            <div class="filter-section">
+                <div class="filter-header" onclick="toggleFilter(this)">
+                    <span>Style</span>
+                    <span class="toggle-icon">&minus;</span>
+                </div>
+                <div class="filter-options">
+                    <label><input type="checkbox" name="style" value="abstract"> Abstract</label>
+                    <label><input type="checkbox" name="style" value="figurative"> Figurative</label>
+                    <label><input type="checkbox" name="style" value="landscape"> Landscape</label>
+                    <label><input type="checkbox" name="style" value="minimalism"> Minimalism</label>
+                    <label><input type="checkbox" name="style" value="pop-art"> Pop Art</label>
+                    <label><input type="checkbox" name="style" value="impressionism"> Impressionism</label>
+                    <label><input type="checkbox" name="style" value="expressionism"> Expressionism</label>
+                    <label><input type="checkbox" name="style" value="realism"> Realism</label>
+                </div>
+            </div>
+
+            <!-- Subject -->
+            <div class="filter-section">
+                <div class="filter-header" onclick="toggleFilter(this)">
+                    <span>Subject</span>
+                    <span class="toggle-icon">&minus;</span>
+                </div>
+                <div class="filter-options">
+                    <label><input type="checkbox" name="subject" value="nature"> Nature</label>
+                    <label><input type="checkbox" name="subject" value="portrait"> Portrait</label>
+                    <label><input type="checkbox" name="subject" value="still-life"> Still Life</label>
+                    <label><input type="checkbox" name="subject" value="cityscape"> Cityscape</label>
+                    <label><input type="checkbox" name="subject" value="floral"> Floral</label>
+                    <label><input type="checkbox" name="subject" value="animals"> Animals</label>
+                    <label><input type="checkbox" name="subject" value="geometric"> Geometric</label>
+                </div>
+            </div>
+
+            <!-- Size -->
+            <div class="filter-section">
+                <div class="filter-header" onclick="toggleFilter(this)">
+                    <span>Size</span>
+                    <span class="toggle-icon">&minus;</span>
+                </div>
+                <div class="filter-options">
+                    <label><input type="checkbox" name="size" value="small"> Small (Under 16 in)</label>
+                    <label><input type="checkbox" name="size" value="medium"> Medium (16-40 in)</label>
+                    <label><input type="checkbox" name="size" value="large"> Large (40-60 in)</label>
+                    <label><input type="checkbox" name="size" value="oversized"> Oversized (60+ in)</label>
+                </div>
+            </div>
+
+            <!-- Orientation -->
+            <div class="filter-section">
+                <div class="filter-header" onclick="toggleFilter(this)">
+                    <span>Orientation</span>
+                    <span class="toggle-icon">&minus;</span>
+                </div>
+                <div class="filter-options">
+                    <label><input type="checkbox" name="orientation" value="horizontal"> Horizontal</label>
+                    <label><input type="checkbox" name="orientation" value="vertical"> Vertical</label>
+                    <label><input type="checkbox" name="orientation" value="square"> Square</label>
+                </div>
+            </div>
+
+            <!-- Color -->
+            <div class="filter-section">
+                <div class="filter-header" onclick="toggleFilter(this)">
+                    <span>Color</span>
+                    <span class="toggle-icon">&minus;</span>
+                </div>
+                <div class="filter-options">
+                    <div class="color-swatches">
+                        <div class="color-swatch" style="background: #e74c3c;" title="Red"></div>
+                        <div class="color-swatch" style="background: #e67e22;" title="Orange"></div>
+                        <div class="color-swatch" style="background: #f1c40f;" title="Yellow"></div>
+                        <div class="color-swatch" style="background: #27ae60;" title="Green"></div>
+                        <div class="color-swatch" style="background: #3498db;" title="Blue"></div>
+                        <div class="color-swatch" style="background: #9b59b6;" title="Purple"></div>
+                        <div class="color-swatch" style="background: #e91e8c;" title="Pink"></div>
+                        <div class="color-swatch" style="background: #000000;" title="Black"></div>
+                        <div class="color-swatch" style="background: #ffffff; border-color: #ddd;" title="White"></div>
+                        <div class="color-swatch" style="background: #8b4513;" title="Brown"></div>
+                        <div class="color-swatch" style="background: #95a5a6;" title="Gray"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="category-content">
+            <!-- Sort Bar -->
+            <div class="sort-bar">
+                <div class="sort-bar-left">
+                    <button class="filter-toggle-btn" onclick="document.getElementById('filterSidebar').classList.toggle('active')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="4" y1="6" x2="20" y2="6"></line>
+                            <line x1="4" y1="12" x2="14" y2="12"></line>
+                            <line x1="4" y1="18" x2="10" y2="18"></line>
+                        </svg>
+                        Filters
+                    </button>
+                    <select class="sort-select" name="sort">
+                        <option value="newest">Sort by: Newest</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="popular">Most Popular</option>
+                    </select>
+                </div>
+                <div class="view-toggle">
+                    <button class="active" title="Grid view">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                    </button>
+                    <button title="List view">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="3"/><rect x="3" y="10.5" width="18" height="3"/><rect x="3" y="17" width="18" height="3"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Filters -->
+            {% if active_filters %}
+            <div class="active-filters">
+                {% for filter in active_filters %}
+                <span class="active-filter-tag">
+                    {{ filter.label }}
+                    <span class="remove" onclick="this.parentElement.remove()">&times;</span>
+                </span>
+                {% endfor %}
+                <button class="clear-filters">Clear All</button>
+            </div>
+            {% endif %}
+
+            <!-- Artwork Grid -->
+            <div class="artwork-grid">
+                {% if artworks %}
+                    {% for artwork in artworks %}
+                    <div class="artwork-card">
+                        <a href="{{ url_for('artwork_detail', artwork_id=artwork.id) }}">
+                            <div class="artwork-card-image" style="background: {{ artwork.placeholder_gradient }};">
+                                <div class="placeholder-art">{{ artwork.dimensions }}</div>
+                            </div>
+                        </a>
+                        <div class="artwork-card-favorite" title="Add to Favorites">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                        </div>
+                        <div class="artwork-card-info">
+                            <div class="artwork-card-title">{{ artwork.title }}</div>
+                            <div class="artwork-card-artist"><a href="{{ url_for('artist_profile', artist_id=artwork.artist_id) }}">{{ artwork.artist_name }}</a></div>
+                            <div class="artwork-card-price">${{ '{:,.0f}'.format(artwork.price) }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    {% set cat_artworks = [
+                        {'title': 'Abstract Horizon', 'artist': 'Elena Morozova', 'price': '3,200', 'gradient': 'linear-gradient(135deg, #e8c4a0 0%, #d4956b 50%, #a0674a 100%)', 'dim': '36 x 48 in'},
+                        {'title': 'Coastal Memories', 'artist': 'James Chen', 'price': '2,800', 'gradient': 'linear-gradient(135deg, #87ceeb 0%, #4682b4 50%, #2c5f7c 100%)', 'dim': '30 x 40 in'},
+                        {'title': 'Urban Fragments', 'artist': 'Sofia Andersson', 'price': '4,500', 'gradient': 'linear-gradient(135deg, #4a4a4a 0%, #7a7a7a 40%, #b0a090 100%)', 'dim': '40 x 60 in'},
+                        {'title': 'Ethereal Light', 'artist': 'David Park', 'price': '1,950', 'gradient': 'linear-gradient(135deg, #f5e6d3 0%, #e8d5c0 50%, #d4c4aa 100%)', 'dim': '24 x 30 in'},
+                        {'title': 'Garden Series No. 7', 'artist': 'Maria Santos', 'price': '5,100', 'gradient': 'linear-gradient(135deg, #6b8e23 0%, #9acd32 50%, #c5e17a 100%)', 'dim': '48 x 48 in'},
+                        {'title': 'Nocturne in Blue', 'artist': 'Thomas Wright', 'price': '2,400', 'gradient': 'linear-gradient(135deg, #191970 0%, #000080 50%, #4169e1 100%)', 'dim': '30 x 36 in'},
+                        {'title': 'Composition VIII', 'artist': 'Yuki Tanaka', 'price': '3,800', 'gradient': 'linear-gradient(135deg, #dc143c 0%, #ff6347 40%, #ffa07a 100%)', 'dim': '36 x 36 in'},
+                        {'title': 'Still Morning', 'artist': 'Anna Kowalski', 'price': '1,600', 'gradient': 'linear-gradient(135deg, #deb887 0%, #c9a96e 50%, #b8956a 100%)', 'dim': '20 x 24 in'},
+                        {'title': 'Metamorphosis', 'artist': 'Carlos Rivera', 'price': '6,200', 'gradient': 'linear-gradient(135deg, #8b008b 0%, #9932cc 50%, #da70d6 100%)', 'dim': '48 x 60 in'},
+                        {'title': 'Winter Solstice', 'artist': 'Ingrid Berg', 'price': '2,100', 'gradient': 'linear-gradient(135deg, #e0e8f0 0%, #c0cdd8 50%, #8fa5b5 100%)', 'dim': '24 x 36 in'},
+                        {'title': 'Red Desert', 'artist': 'Amara Okafor', 'price': '3,500', 'gradient': 'linear-gradient(135deg, #cd5c5c 0%, #b22222 50%, #8b0000 100%)', 'dim': '36 x 48 in'},
+                        {'title': 'Confluence', 'artist': 'Leo Nakamura', 'price': '4,800', 'gradient': 'linear-gradient(135deg, #2e8b57 0%, #3cb371 40%, #66cdaa 100%)', 'dim': '40 x 40 in'}
+                    ] %}
+                    {% for art in cat_artworks %}
+                    <div class="artwork-card">
+                        <a href="{{ url_for('artwork_detail', artwork_id=loop.index) }}">
+                            <div class="artwork-card-image" style="background: {{ art.gradient }};">
+                                <div class="placeholder-art">{{ art.dim }}</div>
+                            </div>
+                        </a>
+                        <div class="artwork-card-favorite" title="Add to Favorites">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                        </div>
+                        <div class="artwork-card-info">
+                            <div class="artwork-card-title">{{ art.title }}</div>
+                            <div class="artwork-card-artist"><a href="{{ url_for('artist_profile', artist_id=loop.index) }}">{{ art.artist }}</a></div>
+                            <div class="artwork-card-price">${{ art.price }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                {% if current_page is defined and current_page > 1 %}
+                    <a href="?page={{ current_page - 1 }}">&laquo;</a>
+                {% endif %}
+                {% for p in range(1, (total_pages|default(5)) + 1) %}
+                    {% if p == (current_page|default(1)) %}
+                        <span class="active">{{ p }}</span>
+                    {% else %}
+                        <a href="?page={{ p }}">{{ p }}</a>
+                    {% endif %}
+                {% endfor %}
+                {% if current_page is defined and current_page < (total_pages|default(5)) %}
+                    <a href="?page={{ current_page + 1 }}">&raquo;</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

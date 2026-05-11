@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+
+{% block title %}Art Advisory{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .advisory-page {
+        padding: 0 0 80px;
+    }
+
+    /* Hero */
+    .advisory-hero {
+        height: 420px;
+        background: linear-gradient(135deg, #1a1a1a 0%, #2c2c2c 30%, #4a4440 60%, #6a6058 100%);
+        display: flex;
+        align-items: center;
+        position: relative;
+    }
+
+    .advisory-hero-content {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 0 40px;
+        width: 100%;
+        color: #fff;
+    }
+
+    .advisory-hero-tag {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 16px;
+        opacity: 0.7;
+    }
+
+    .advisory-hero-title {
+        font-family: var(--serif-font);
+        font-size: 2.75rem;
+        font-weight: 400;
+        line-height: 1.2;
+        margin-bottom: 16px;
+        max-width: 600px;
+    }
+
+    .advisory-hero-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.8;
+        max-width: 500px;
+        line-height: 1.6;
+        margin-bottom: 32px;
+    }
+
+    /* How It Works */
+    .advisory-section {
+        padding: 80px 0;
+    }
+
+    .advisory-section-header {
+        text-align: center;
+        margin-bottom: 56px;
+    }
+
+    .advisory-section-header h2 {
+        font-family: var(--serif-font);
+        font-size: 2rem;
+        font-weight: 400;
+        margin-bottom: 12px;
+    }
+
+    .advisory-section-header p {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        max-width: 560px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 48px;
+    }
+
+    .step-card {
+        text-align: center;
+    }
+
+    .step-number {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--accent-black);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--serif-font);
+        font-size: 1.2rem;
+        margin: 0 auto 20px;
+    }
+
+    .step-card h3 {
+        font-size: 1.1rem;
+        font-weight: 500;
+        margin-bottom: 12px;
+    }
+
+    .step-card p {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    /* Services */
+    .services-section {
+        background: var(--bg-warm-gray);
+    }
+
+    .services-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 32px;
+    }
+
+    .service-card {
+        background: #fff;
+        padding: 36px;
+        border-radius: 4px;
+    }
+
+    .service-card h3 {
+        font-family: var(--serif-font);
+        font-size: 1.25rem;
+        font-weight: 400;
+        margin-bottom: 12px;
+    }
+
+    .service-card p {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.7;
+        margin-bottom: 16px;
+    }
+
+    .service-card a {
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-decoration: underline;
+    }
+
+    /* Testimonial */
+    .testimonial-section {
+        text-align: center;
+    }
+
+    .testimonial-quote {
+        font-family: var(--serif-font);
+        font-size: 1.5rem;
+        font-weight: 400;
+        line-height: 1.6;
+        max-width: 700px;
+        margin: 0 auto 24px;
+        font-style: italic;
+        color: var(--text-primary);
+    }
+
+    .testimonial-author {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .testimonial-author strong {
+        color: var(--text-primary);
+    }
+
+    /* CTA */
+    .advisory-cta {
+        text-align: center;
+        padding: 80px 0;
+        background: var(--accent-black);
+        color: #fff;
+    }
+
+    .advisory-cta h2 {
+        font-family: var(--serif-font);
+        font-size: 2rem;
+        font-weight: 400;
+        margin-bottom: 12px;
+    }
+
+    .advisory-cta p {
+        font-size: 1rem;
+        opacity: 0.7;
+        margin-bottom: 32px;
+    }
+
+    .advisory-cta .btn-primary {
+        background: #fff;
+        color: var(--accent-black);
+        border-color: #fff;
+    }
+
+    .advisory-cta .btn-primary:hover {
+        background: rgba(255,255,255,0.9);
+    }
+
+    /* Advisors */
+    .advisors-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 32px;
+    }
+
+    .advisor-card {
+        text-align: center;
+    }
+
+    .advisor-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #bfb5a8 0%, #d4cfc8 100%);
+        margin: 0 auto 16px;
+    }
+
+    .advisor-name {
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .advisor-title {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+
+    .advisor-specialty {
+        font-size: 0.8rem;
+        color: var(--text-light);
+    }
+
+    @media (max-width: 992px) {
+        .steps-grid { grid-template-columns: 1fr; gap: 32px; }
+        .services-grid { grid-template-columns: 1fr; }
+        .advisors-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+        .advisory-hero { height: 340px; }
+        .advisory-hero-title { font-size: 1.75rem; }
+        .advisory-hero-content { padding: 0 16px; }
+        .advisors-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="advisory-hero">
+    <div class="advisory-hero-content">
+        <div class="advisory-hero-tag">Art Advisory</div>
+        <h1 class="advisory-hero-title">Expert Guidance for Your Art Collection</h1>
+        <p class="advisory-hero-subtitle">Our team of art advisors provides personalized recommendations tailored to your taste, space, and budget.</p>
+        <a href="#" class="btn-primary" style="background: #fff; color: #000; border-color: #fff;">Get Started</a>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="advisory-section">
+    <div class="container">
+        <div class="advisory-section-header">
+            <h2>How It Works</h2>
+            <p>Our art advisory service makes collecting original art simple and enjoyable, whether you're a first-time buyer or seasoned collector.</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h3>Tell Us About Yourself</h3>
+                <p>Share your preferences, the space you're decorating, your style inspirations, and your budget. The more we know, the better our recommendations.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h3>Receive Curated Selections</h3>
+                <p>Your dedicated art advisor will hand-pick a personalized selection of original artworks from our collection of over 1.6 million works.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h3>Purchase with Confidence</h3>
+                <p>Every artwork comes with our authenticity guarantee, free shipping on orders over $1,000, and a 7-day money-back guarantee.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services -->
+<section class="advisory-section services-section">
+    <div class="container">
+        <div class="advisory-section-header">
+            <h2>Our Services</h2>
+        </div>
+        <div class="services-grid">
+            <div class="service-card">
+                <h3>Personal Art Consultation</h3>
+                <p>Work one-on-one with an art advisor who will learn your style and preferences. Receive a curated selection of artworks tailored to your taste, space, and budget.</p>
+                <a href="#">Learn More</a>
+            </div>
+            <div class="service-card">
+                <h3>Corporate Art Programs</h3>
+                <p>Transform your office or commercial space with original art. We work with businesses of all sizes to create inspiring environments through thoughtful art curation.</p>
+                <a href="#">Learn More</a>
+            </div>
+            <div class="service-card">
+                <h3>Interior Design Partnerships</h3>
+                <p>We partner with interior designers and architects to source original artworks that complement their design vision. Trade pricing and dedicated support available.</p>
+                <a href="#">Learn More</a>
+            </div>
+            <div class="service-card">
+                <h3>Art Collection Management</h3>
+                <p>Already have a collection? Our advisors can help you catalog, appraise, and strategically expand your existing art collection with new acquisitions.</p>
+                <a href="#">Learn More</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Meet the Advisors -->
+<section class="advisory-section">
+    <div class="container">
+        <div class="advisory-section-header">
+            <h2>Meet Our Advisors</h2>
+            <p>Our team combines deep art world expertise with a passion for connecting people with art they'll love.</p>
+        </div>
+        <div class="advisors-grid">
+            <div class="advisor-card">
+                <div class="advisor-avatar"></div>
+                <div class="advisor-name">Rebecca Stone</div>
+                <div class="advisor-title">Head of Art Advisory</div>
+                <div class="advisor-specialty">Contemporary & Modern Art</div>
+            </div>
+            <div class="advisor-card">
+                <div class="advisor-avatar"></div>
+                <div class="advisor-name">Michael Torres</div>
+                <div class="advisor-title">Senior Art Advisor</div>
+                <div class="advisor-specialty">Photography & Mixed Media</div>
+            </div>
+            <div class="advisor-card">
+                <div class="advisor-avatar"></div>
+                <div class="advisor-name">Claire Dubois</div>
+                <div class="advisor-title">Art Advisor</div>
+                <div class="advisor-specialty">Emerging Artists & Abstracts</div>
+            </div>
+            <div class="advisor-card">
+                <div class="advisor-avatar"></div>
+                <div class="advisor-name">David Kim</div>
+                <div class="advisor-title">Art Advisor</div>
+                <div class="advisor-specialty">Sculpture & Installation</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonial -->
+<section class="advisory-section" style="background: var(--bg-warm-gray);">
+    <div class="container">
+        <div class="testimonial-quote">
+            "The art advisory team at Saatchi Art helped me find the perfect pieces for our new home. Their expertise and personal touch made the process a true joy."
+        </div>
+        <div class="testimonial-author">
+            <strong>Catherine L.</strong> &mdash; New York, NY
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="advisory-cta">
+    <div class="container">
+        <h2>Ready to Start Your Art Journey?</h2>
+        <p>Our advisory service is complimentary. Get matched with your personal art advisor today.</p>
+        <a href="#" class="btn-primary">Request a Consultation</a>
+    </div>
+</section>
+{% endblock %}

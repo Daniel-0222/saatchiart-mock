@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results for "{{ query|default('') }}"{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .search-page {
+        padding: 0 0 64px;
+    }
+
+    .search-header {
+        padding: 40px 0 32px;
+        border-bottom: 1px solid var(--border-light);
+        margin-bottom: 32px;
+    }
+
+    .search-query-display {
+        font-family: var(--serif-font);
+        font-size: 1.75rem;
+        font-weight: 400;
+        margin-bottom: 8px;
+    }
+
+    .search-query-display span {
+        font-style: italic;
+    }
+
+    .search-result-count {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .search-layout {
+        display: flex;
+        gap: 40px;
+    }
+
+    .search-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .search-sort-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .search-tabs {
+        display: flex;
+        gap: 24px;
+    }
+
+    .search-tabs a {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        padding-bottom: 4px;
+        border-bottom: 2px solid transparent;
+    }
+
+    .search-tabs a.active {
+        color: var(--text-primary);
+        border-bottom-color: var(--accent-black);
+        font-weight: 500;
+    }
+
+    .search-tabs a:hover {
+        text-decoration: none;
+        color: var(--text-primary);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+    }
+
+    .empty-state-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 24px;
+        color: var(--text-light);
+    }
+
+    .empty-state h3 {
+        font-family: var(--serif-font);
+        font-size: 1.5rem;
+        font-weight: 400;
+        margin-bottom: 12px;
+    }
+
+    .empty-state p {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        margin-bottom: 32px;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .search-suggestions {
+        margin-top: 40px;
+    }
+
+    .search-suggestions h4 {
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 16px;
+        color: var(--text-secondary);
+    }
+
+    .search-suggestions ul {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .search-suggestions ul li a {
+        display: inline-block;
+        padding: 8px 16px;
+        border: 1px solid var(--border-color);
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        border-radius: 2px;
+        transition: var(--transition);
+    }
+
+    .search-suggestions ul li a:hover {
+        border-color: var(--accent-black);
+        color: var(--accent-black);
+        text-decoration: none;
+    }
+
+    .filter-toggle-btn {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border: 1px solid var(--border-color);
+        font-size: 0.85rem;
+        cursor: pointer;
+        background: #fff;
+    }
+
+    @media (max-width: 768px) {
+        .search-layout {
+            flex-direction: column;
+        }
+
+        .filter-toggle-btn {
+            display: flex;
+        }
+
+        .filter-sidebar {
+            display: none;
+            width: 100%;
+        }
+
+        .filter-sidebar.active {
+            display: block;
+        }
+
+        .search-sort-bar {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .search-tabs {
+            width: 100%;
+            overflow-x: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container search-page">
+    <!-- Search Header -->
+    <div class="search-header">
+        <h1 class="search-query-display">
+            Results for <span>"{{ query|default('abstract landscape') }}"</span>
+        </h1>
+        <p class="search-result-count">{{ result_count|default('238') }} results found</p>
+    </div>
+
+    <div class="search-layout">
+        <!-- Filter Sidebar -->
+        <aside class="filter-sidebar" id="filterSidebar">
+            <div class="filter-section">
+                <div class="filter-header" onclick="toggleFilter(this)">
+                    <span>Category</span>
+                    <span class="toggle-icon">&minus;</span>
+                </div>
+                <div class="filter-options">
+                    <label><input type="checkbox" name="category" value="paintings" checked> Paintings</label>
+                    <label><input type="checkbox" name="category" value="photography"> Photography</label>
+                    <label><input type="checkbox" name="category" value="drawings"> Drawings</label>
+                    <label><input type="checkbox" name="category" value="prints"> Prints</label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-header" onclick="toggleFilter(this)">
+                    <span>Price Range</span>
+                    <span class="toggle-icon">&minus;</span>
+                </div>
+                <div class="filter-options">
+                    <label><input type="checkbox" name="price" value="under500"> Under $500</label>
+                    <label><input type="checkbox" name="price" value="500-1000"> $500 - $1,000</label>
+                    <label><input type="checkbox" name="price" value="1000-2500"> $1,000 - $2,500</label>
+                    <label><input type="checkbox" name="price" value="2500-5000"> $2,500 - $5,000</label>
+                    <label><input type="checkbox" name="price" value="5000-10000"> $5,000 - $10,000</label>
+                    <label><input type="checkbox" name="price" value="over10000"> $10,000+</label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-header" onclick="toggleFilter(this)">
+                    <span>Medium</span>
+                    <span class="toggle-icon">&minus;</span>
+                </div>
+                <div class="filter-options">
+                    <label><input type="checkbox" name="medium" value="acrylic"> Acrylic</label>
+                    <label><input type="checkbox" name="medium" value="oil"> Oil</label>
+                    <label><input type="checkbox" name="medium" value="watercolor"> Watercolor</label>
+                    <label><input type="checkbox" name="medium" value="mixed-media"> Mixed Media</label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-header" onclick="toggleFilter(this)">
+                    <span>Size</span>
+                    <span class="toggle-icon">&minus;</span>
+                </div>
+                <div class="filter-options">
+                    <label><input type="checkbox" name="size" value="small"> Small (Under 16 in)</label>
+                    <label><input type="checkbox" name="size" value="medium"> Medium (16-40 in)</label>
+                    <label><input type="checkbox" name="size" value="large"> Large (40-60 in)</label>
+                    <label><input type="checkbox" name="size" value="oversized"> Oversized (60+ in)</label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Search Content -->
+        <div class="search-content">
+            <div class="search-sort-bar">
+                <div class="search-tabs">
+                    <a href="#" class="active">All</a>
+                    <a href="#">Artworks</a>
+                    <a href="#">Artists</a>
+                    <a href="#">Collections</a>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button class="filter-toggle-btn" onclick="document.getElementById('filterSidebar').classList.toggle('active')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="4" y1="6" x2="20" y2="6"></line>
+                            <line x1="4" y1="12" x2="14" y2="12"></line>
+                            <line x1="4" y1="18" x2="10" y2="18"></line>
+                        </svg>
+                        Filters
+                    </button>
+                    <select class="sort-select" name="sort" style="padding: 8px 32px 8px 12px; border: 1px solid var(--border-color); font-size: 0.85rem; appearance: none; -webkit-appearance: none; background: #fff url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23666%27 stroke-width=%272%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E') no-repeat right 10px center;">
+                        <option value="relevance">Relevance</option>
+                        <option value="newest">Newest</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            {% if results or not query %}
+            <!-- Results Grid -->
+            <div class="artwork-grid">
+                {% if results %}
+                    {% for artwork in results %}
+                    <div class="artwork-card">
+                        <a href="{{ url_for('artwork_detail', artwork_id=artwork.id) }}">
+                            <div class="artwork-card-image" style="background: {{ artwork.placeholder_gradient }};">
+                                <div class="placeholder-art">{{ artwork.dimensions }}</div>
+                            </div>
+                        </a>
+                        <div class="artwork-card-favorite" title="Add to Favorites">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                        </div>
+                        <div class="artwork-card-info">
+                            <div class="artwork-card-title">{{ artwork.title }}</div>
+                            <div class="artwork-card-artist"><a href="{{ url_for('artist_profile', artist_id=artwork.artist_id) }}">{{ artwork.artist_name }}</a></div>
+                            <div class="artwork-card-price">${{ '{:,.0f}'.format(artwork.price) }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    {% set search_results = [
+                        {'title': 'Desert Landscape I', 'artist': 'Elena Morozova', 'price': '3,200', 'gradient': 'linear-gradient(135deg, #e8c4a0 0%, #d4956b 50%, #a0674a 100%)', 'dim': '36 x 48 in'},
+                        {'title': 'Abstract Vista', 'artist': 'James Chen', 'price': '2,800', 'gradient': 'linear-gradient(135deg, #87ceeb 0%, #4682b4 50%, #2c5f7c 100%)', 'dim': '30 x 40 in'},
+                        {'title': 'Horizon Line', 'artist': 'Sofia Andersson', 'price': '4,500', 'gradient': 'linear-gradient(135deg, #d4a574 0%, #c49464 50%, #a47844 100%)', 'dim': '40 x 60 in'},
+                        {'title': 'Mountain Abstract', 'artist': 'David Park', 'price': '1,950', 'gradient': 'linear-gradient(135deg, #6b8e23 0%, #8fbc8f 50%, #c5e17a 100%)', 'dim': '24 x 30 in'},
+                        {'title': 'Open Field', 'artist': 'Maria Santos', 'price': '5,100', 'gradient': 'linear-gradient(135deg, #deb887 0%, #c9a96e 50%, #b8956a 100%)', 'dim': '48 x 48 in'},
+                        {'title': 'Lakeside', 'artist': 'Thomas Wright', 'price': '2,400', 'gradient': 'linear-gradient(135deg, #5dade2 0%, #2e86c1 50%, #1a5276 100%)', 'dim': '30 x 36 in'},
+                        {'title': 'Terrain Study', 'artist': 'Yuki Tanaka', 'price': '3,800', 'gradient': 'linear-gradient(135deg, #8b4513 0%, #a0522d 50%, #cd853f 100%)', 'dim': '36 x 36 in'},
+                        {'title': 'Meadow at Dusk', 'artist': 'Anna Kowalski', 'price': '1,600', 'gradient': 'linear-gradient(135deg, #2c3e50 0%, #4a6741 50%, #7dab5e 100%)', 'dim': '20 x 24 in'}
+                    ] %}
+                    {% for art in search_results %}
+                    <div class="artwork-card">
+                        <a href="{{ url_for('artwork_detail', artwork_id=loop.index) }}">
+                            <div class="artwork-card-image" style="background: {{ art.gradient }};">
+                                <div class="placeholder-art">{{ art.dim }}</div>
+                            </div>
+                        </a>
+                        <div class="artwork-card-favorite" title="Add to Favorites">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                        </div>
+                        <div class="artwork-card-info">
+                            <div class="artwork-card-title">{{ art.title }}</div>
+                            <div class="artwork-card-artist"><a href="{{ url_for('artist_profile', artist_id=loop.index) }}">{{ art.artist }}</a></div>
+                            <div class="artwork-card-price">${{ art.price }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <span class="active">1</span>
+                <a href="?q={{ query|default('abstract landscape') }}&page=2">2</a>
+                <a href="?q={{ query|default('abstract landscape') }}&page=3">3</a>
+                <a href="?q={{ query|default('abstract landscape') }}&page=4">4</a>
+                <a href="?q={{ query|default('abstract landscape') }}&page=2">&raquo;</a>
+            </div>
+            {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <h3>No results found</h3>
+                <p>We couldn't find any artworks matching "{{ query }}". Try adjusting your search or browse our categories below.</p>
+                <a href="{{ url_for('index') }}" class="btn-primary">Browse All Art</a>
+
+                <div class="search-suggestions">
+                    <h4>Popular Searches</h4>
+                    <ul>
+                        <li><a href="{{ url_for('search_results') }}?q=abstract">Abstract</a></li>
+                        <li><a href="{{ url_for('search_results') }}?q=landscape">Landscape</a></li>
+                        <li><a href="{{ url_for('search_results') }}?q=portrait">Portrait</a></li>
+                        <li><a href="{{ url_for('search_results') }}?q=minimalist">Minimalist</a></li>
+                        <li><a href="{{ url_for('search_results') }}?q=modern">Modern</a></li>
+                        <li><a href="{{ url_for('search_results') }}?q=colorful">Colorful</a></li>
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

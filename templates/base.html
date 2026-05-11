@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Saatchi Art{% endblock %} | Saatchi Art</title>
+    <style>
+        /* Reset & Base */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-bg: #ffffff;
+            --text-primary: #2f2f2f;
+            --text-secondary: #6b6b6b;
+            --text-light: #999999;
+            --border-color: #e5e5e5;
+            --border-light: #f0f0f0;
+            --accent-black: #000000;
+            --bg-warm-gray: #f8f7f5;
+            --bg-light-gray: #fafafa;
+            --hover-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --card-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            --transition: all 0.2s ease;
+            --max-width: 1440px;
+            --serif-font: Georgia, 'Times New Roman', serif;
+            --sans-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--sans-font);
+            color: var(--text-primary);
+            background: var(--primary-bg);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            color: var(--accent-black);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        button {
+            font-family: var(--sans-font);
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: inherit;
+        }
+
+        input, select, textarea {
+            font-family: var(--sans-font);
+            font-size: inherit;
+        }
+
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 40px;
+            width: 100%;
+        }
+
+        /* Utility Classes */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            background: var(--accent-black);
+            color: #fff;
+            padding: 14px 32px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            border: 1px solid var(--accent-black);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn-primary:hover {
+            background: #333;
+            text-decoration: none;
+        }
+
+        .btn-secondary {
+            display: inline-block;
+            background: transparent;
+            color: var(--accent-black);
+            padding: 14px 32px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            border: 1px solid var(--accent-black);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-black);
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .btn-text {
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            text-decoration: underline;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-text:hover {
+            color: var(--accent-black);
+        }
+
+        /* Top Banner */
+        .top-banner {
+            background: var(--accent-black);
+            color: #fff;
+            text-align: center;
+            padding: 10px 20px;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .top-banner a {
+            color: #fff;
+            text-decoration: underline;
+        }
+
+        /* Header */
+        .site-header {
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            background: #fff;
+            z-index: 1000;
+        }
+
+        .header-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 40px;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            gap: 24px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            flex-shrink: 0;
+        }
+
+        .site-logo {
+            font-family: var(--serif-font);
+            font-size: 1.5rem;
+            font-weight: 400;
+            letter-spacing: -0.5px;
+            color: var(--accent-black);
+            white-space: nowrap;
+        }
+
+        .site-logo:hover {
+            text-decoration: none;
+        }
+
+        .header-search {
+            flex: 1;
+            max-width: 480px;
+            position: relative;
+        }
+
+        .header-search input {
+            width: 100%;
+            padding: 10px 40px 10px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            background: var(--bg-light-gray);
+            transition: var(--transition);
+        }
+
+        .header-search input:focus {
+            outline: none;
+            border-color: var(--text-primary);
+            background: #fff;
+        }
+
+        .header-search input::placeholder {
+            color: var(--text-light);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-secondary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .header-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            color: var(--text-primary);
+            position: relative;
+        }
+
+        .header-icon:hover {
+            text-decoration: none;
+            color: var(--text-secondary);
+        }
+
+        .header-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--accent-black);
+            color: #fff;
+            font-size: 0.65rem;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Navigation */
+        .main-nav {
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .nav-list {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            list-style: none;
+            padding: 0;
+            gap: 32px;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 12px 40px;
+        }
+
+        .nav-list li a {
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            padding: 4px 0;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .nav-list li a:hover {
+            text-decoration: none;
+            border-bottom-color: var(--accent-black);
+        }
+
+        .nav-list li a.active {
+            border-bottom-color: var(--accent-black);
+            font-weight: 500;
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .mobile-menu-toggle span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+        }
+
+        /* Artwork Grid */
+        .artwork-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .artwork-card {
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .artwork-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .artwork-card-image {
+            position: relative;
+            width: 100%;
+            padding-top: 120%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e8e4df 0%, #d4cfc8 50%, #c9c3bb 100%);
+        }
+
+        .artwork-card-image .placeholder-art {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: var(--text-light);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .artwork-card:hover .artwork-card-image .placeholder-art {
+            opacity: 1;
+        }
+
+        .artwork-card-favorite {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .artwork-card:hover .artwork-card-favorite {
+            opacity: 1;
+        }
+
+        .artwork-card-info {
+            padding: 12px 0;
+        }
+
+        .artwork-card-title {
+            font-size: 0.875rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .artwork-card-artist {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .artwork-card-artist a {
+            color: var(--text-secondary);
+        }
+
+        .artwork-card-artist a:hover {
+            color: var(--accent-black);
+        }
+
+        .artwork-card-price {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* Section Titles */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-family: var(--serif-font);
+            font-size: 1.75rem;
+            font-weight: 400;
+            color: var(--text-primary);
+        }
+
+        .section-link {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-decoration: underline;
+        }
+
+        /* Footer */
+        .site-footer {
+            background: var(--bg-warm-gray);
+            border-top: 1px solid var(--border-color);
+            margin-top: 80px;
+            padding: 60px 0 30px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .footer-column h4 {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column ul li a {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-column ul li a:hover {
+            color: var(--accent-black);
+        }
+
+        .footer-bottom {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 30px 40px 0;
+            margin-top: 40px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-copyright {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 16px;
+        }
+
+        .footer-social a {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 0;
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .breadcrumb a {
+            color: var(--text-secondary);
+        }
+
+        .breadcrumb .separator {
+            color: var(--text-light);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-black);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 48px;
+            padding: 24px 0;
+        }
+
+        .pagination a,
+        .pagination span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .pagination a:hover {
+            border-color: var(--border-color);
+            text-decoration: none;
+        }
+
+        .pagination .active {
+            border-color: var(--accent-black);
+            color: var(--accent-black);
+            font-weight: 500;
+        }
+
+        /* Filter Sidebar */
+        .filter-sidebar {
+            width: 260px;
+            flex-shrink: 0;
+        }
+
+        .filter-section {
+            border-bottom: 1px solid var(--border-light);
+            padding: 20px 0;
+        }
+
+        .filter-section:first-child {
+            padding-top: 0;
+        }
+
+        .filter-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-primary);
+        }
+
+        .filter-header .toggle-icon {
+            font-size: 1.2rem;
+            transition: var(--transition);
+            color: var(--text-secondary);
+        }
+
+        .filter-options {
+            margin-top: 12px;
+        }
+
+        .filter-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .filter-options input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent-black);
+        }
+
+        .filter-options input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-black);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .artwork-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                padding: 0 24px;
+            }
+
+            .header-main {
+                padding: 16px 24px;
+            }
+
+            .nav-list {
+                padding: 12px 24px;
+                gap: 24px;
+            }
+
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 0 24px;
+            }
+
+            .footer-bottom {
+                padding: 30px 24px 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .header-main {
+                padding: 12px 16px;
+            }
+
+            .header-search {
+                display: none;
+            }
+
+            .mobile-menu-toggle {
+                display: flex;
+            }
+
+            .main-nav {
+                display: none;
+            }
+
+            .main-nav.active {
+                display: block;
+            }
+
+            .nav-list {
+                flex-direction: column;
+                gap: 0;
+                padding: 0;
+            }
+
+            .nav-list li {
+                border-bottom: 1px solid var(--border-light);
+            }
+
+            .nav-list li a {
+                display: block;
+                padding: 14px 16px;
+                border-bottom: none;
+            }
+
+            .artwork-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                padding: 0 16px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+                padding: 24px 16px 0;
+            }
+
+            .section-title {
+                font-size: 1.4rem;
+            }
+
+            .filter-sidebar {
+                display: none;
+            }
+
+            .filter-sidebar.active {
+                display: block;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .artwork-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .artwork-card-info {
+                padding: 8px 0;
+            }
+
+            .artwork-card-title {
+                font-size: 0.8rem;
+            }
+
+            .artwork-card-price {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Page-specific overrides */
+        {% block extra_styles %}{% endblock %}
+    </style>
+</head>
+<body>
+    <!-- Top Promotional Banner -->
+    <div class="top-banner">
+        Free Shipping on Orders Over $1,000 | <a href="#">Learn More</a>
+    </div>
+
+    <!-- Site Header -->
+    <header class="site-header">
+        <div class="header-main">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <a href="{{ url_for('index') }}" class="site-logo">Saatchi Art</a>
+            </div>
+
+            <div class="header-search">
+                <form action="{{ url_for('search_results') }}" method="GET">
+                    <input type="text" name="q" placeholder="Search artists, artworks, styles..." value="{{ request.args.get('q', '') }}">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </form>
+            </div>
+
+            <div class="header-right">
+                <a href="{{ url_for('favorites') }}" class="header-icon" title="Favorites">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </a>
+                <a href="{{ url_for('cart') }}" class="header-icon" title="Cart">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    {% if cart_count is defined and cart_count > 0 %}
+                    <span class="cart-count">{{ cart_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('profile') }}" class="header-icon" title="Account">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Navigation -->
+        <nav class="main-nav" id="mainNav">
+            <ul class="nav-list">
+                <li><a href="{{ url_for('category', slug='paintings') }}" {% if active_nav == 'paintings' %}class="active"{% endif %}>Paintings</a></li>
+                <li><a href="{{ url_for('category', slug='photography') }}" {% if active_nav == 'photography' %}class="active"{% endif %}>Photography</a></li>
+                <li><a href="{{ url_for('category', slug='sculpture') }}" {% if active_nav == 'sculpture' %}class="active"{% endif %}>Sculpture</a></li>
+                <li><a href="{{ url_for('category', slug='drawings') }}" {% if active_nav == 'drawings' %}class="active"{% endif %}>Drawings</a></li>
+                <li><a href="{{ url_for('category', slug='prints') }}" {% if active_nav == 'prints' %}class="active"{% endif %}>Prints</a></li>
+                <li><a href="{{ url_for('collections') }}">Collections</a></li>
+                <li><a href="{{ url_for('art_advisory') }}">Art Advisory</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div class="footer-column">
+                <h4>About</h4>
+                <ul>
+                    <li><a href="{{ url_for('about') }}">About Saatchi Art</a></li>
+                    <li><a href="{{ url_for('art_advisory') }}">Art Advisory</a></li>
+                    <li><a href="#">Press</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Buy Art</h4>
+                <ul>
+                    <li><a href="{{ url_for('category', slug='paintings') }}">Paintings</a></li>
+                    <li><a href="{{ url_for('category', slug='photography') }}">Photography</a></li>
+                    <li><a href="{{ url_for('category', slug='sculpture') }}">Sculpture</a></li>
+                    <li><a href="{{ url_for('category', slug='drawings') }}">Drawings</a></li>
+                    <li><a href="{{ url_for('category', slug='prints') }}">Prints</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Shipping & Returns</a></li>
+                    <li><a href="#">Authenticity Guarantee</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Gift Cards</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Sell Art</h4>
+                <ul>
+                    <li><a href="#">Sell Your Art</a></li>
+                    <li><a href="#">Artist Handbook</a></li>
+                    <li><a href="#">Artist Success Stories</a></li>
+                    <li><a href="#">Pricing Guide</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span class="footer-copyright">&copy; 2024 Saatchi Art. All rights reserved. | <a href="#">Privacy</a> | <a href="#">Terms</a></span>
+            <div class="footer-social">
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+                <a href="#">Pinterest</a>
+                <a href="#">Twitter</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const nav = document.getElementById('mainNav');
+            nav.classList.toggle('active');
+        }
+
+        function toggleFilter(el) {
+            const section = el.closest('.filter-section');
+            const options = section.querySelector('.filter-options');
+            const icon = el.querySelector('.toggle-icon');
+            if (options.style.display === 'none') {
+                options.style.display = 'block';
+                icon.textContent = '−';
+            } else {
+                options.style.display = 'none';
+                icon.textContent = '+';
+            }
+        }
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

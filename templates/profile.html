@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block title %}My Account{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .profile-page {
+        padding: 40px 0 80px;
+    }
+
+    .profile-layout {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 48px;
+    }
+
+    /* Profile Sidebar */
+    .profile-sidebar {
+        border-right: 1px solid var(--border-light);
+        padding-right: 32px;
+    }
+
+    .profile-user-info {
+        text-align: center;
+        margin-bottom: 32px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #bfb5a8 0%, #d4cfc8 100%);
+        margin: 0 auto 12px;
+    }
+
+    .profile-user-name {
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .profile-user-email {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    .profile-nav {
+        list-style: none;
+    }
+
+    .profile-nav li {
+        margin-bottom: 4px;
+    }
+
+    .profile-nav li a {
+        display: block;
+        padding: 10px 16px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        border-radius: 4px;
+        transition: var(--transition);
+    }
+
+    .profile-nav li a:hover {
+        background: var(--bg-light-gray);
+        color: var(--text-primary);
+        text-decoration: none;
+    }
+
+    .profile-nav li a.active {
+        background: var(--bg-warm-gray);
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    .profile-nav li.nav-divider {
+        height: 1px;
+        background: var(--border-light);
+        margin: 12px 0;
+    }
+
+    /* Profile Content */
+    .profile-content {
+        max-width: 640px;
+    }
+
+    .profile-section-title {
+        font-family: var(--serif-font);
+        font-size: 1.5rem;
+        font-weight: 400;
+        margin-bottom: 8px;
+    }
+
+    .profile-section-subtitle {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 32px;
+    }
+
+    .profile-form {
+        margin-bottom: 40px;
+    }
+
+    .profile-form .form-row-double {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .profile-form .form-group input,
+    .profile-form .form-group select {
+        padding: 12px 16px;
+    }
+
+    .profile-form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border-light);
+    }
+
+    .profile-form-actions .btn-primary {
+        padding: 12px 28px;
+    }
+
+    .profile-form-actions .btn-secondary {
+        padding: 12px 28px;
+    }
+
+    /* Order History */
+    .order-history {
+        margin-top: 40px;
+    }
+
+    .order-item {
+        display: flex;
+        gap: 16px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .order-item-image {
+        width: 80px;
+        height: 100px;
+        flex-shrink: 0;
+        border-radius: 2px;
+    }
+
+    .order-item-info {
+        flex: 1;
+    }
+
+    .order-item-title {
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .order-item-artist {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+    }
+
+    .order-item-meta {
+        font-size: 0.8rem;
+        color: var(--text-light);
+    }
+
+    .order-item-status {
+        font-size: 0.8rem;
+        padding: 4px 8px;
+        border-radius: 2px;
+        background: #d4edda;
+        color: #155724;
+        align-self: flex-start;
+    }
+
+    .logout-link {
+        display: block;
+        padding: 10px 16px;
+        font-size: 0.875rem;
+        color: #c0392b;
+        cursor: pointer;
+    }
+
+    .logout-link:hover {
+        text-decoration: none;
+        background: #fef2f2;
+        border-radius: 4px;
+    }
+
+    @media (max-width: 768px) {
+        .profile-layout {
+            grid-template-columns: 1fr;
+            gap: 32px;
+        }
+
+        .profile-sidebar {
+            border-right: none;
+            border-bottom: 1px solid var(--border-light);
+            padding-right: 0;
+            padding-bottom: 24px;
+        }
+
+        .profile-user-info {
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .profile-avatar {
+            margin: 0;
+            width: 56px;
+            height: 56px;
+        }
+
+        .profile-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .profile-nav li.nav-divider {
+            display: none;
+        }
+
+        .profile-form .form-row-double {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container profile-page">
+    <div class="profile-layout">
+        <!-- Sidebar -->
+        <aside class="profile-sidebar">
+            <div class="profile-user-info">
+                <div class="profile-avatar"></div>
+                <div>
+                    <div class="profile-user-name">{{ user.name|default('Sarah Johnson') }}</div>
+                    <div class="profile-user-email">{{ user.email|default('sarah.j@email.com') }}</div>
+                </div>
+            </div>
+            <ul class="profile-nav">
+                <li><a href="{{ url_for('profile') }}" class="active">Account Settings</a></li>
+                <li><a href="{{ url_for('favorites') }}">My Favorites</a></li>
+                <li><a href="#">Order History</a></li>
+                <li><a href="#">Addresses</a></li>
+                <li class="nav-divider"></li>
+                <li><a href="#">Payment Methods</a></li>
+                <li><a href="#">Notifications</a></li>
+                <li class="nav-divider"></li>
+                <li><a href="{{ url_for('login') }}" class="logout-link">Sign Out</a></li>
+            </ul>
+        </aside>
+
+        <!-- Content -->
+        <div class="profile-content">
+            <h1 class="profile-section-title">Account Settings</h1>
+            <p class="profile-section-subtitle">Manage your personal information and preferences</p>
+
+            <form class="profile-form" method="POST">
+                <div class="form-row-double">
+                    <div class="form-group">
+                        <label for="first_name">First Name</label>
+                        <input type="text" id="first_name" name="first_name" value="{{ user.first_name|default('Sarah') }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="last_name">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" value="{{ user.last_name|default('Johnson') }}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" value="{{ user.email|default('sarah.j@email.com') }}">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" value="{{ user.phone|default('') }}" placeholder="Optional">
+                </div>
+                <div class="form-group">
+                    <label for="country">Country</label>
+                    <select id="country" name="country">
+                        <option value="us" selected>United States</option>
+                        <option value="uk">United Kingdom</option>
+                        <option value="ca">Canada</option>
+                        <option value="au">Australia</option>
+                        <option value="de">Germany</option>
+                        <option value="fr">France</option>
+                    </select>
+                </div>
+
+                <div class="profile-form-actions">
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                    <button type="button" class="btn-secondary">Cancel</button>
+                </div>
+            </form>
+
+            <!-- Recent Orders -->
+            <div class="order-history">
+                <h2 class="profile-section-title" style="font-size: 1.25rem;">Recent Orders</h2>
+                {% if orders %}
+                    {% for order in orders %}
+                    <div class="order-item">
+                        <div class="order-item-image" style="background: {{ order.placeholder_gradient }};"></div>
+                        <div class="order-item-info">
+                            <div class="order-item-title">{{ order.artwork_title }}</div>
+                            <div class="order-item-artist">By {{ order.artist_name }}</div>
+                            <div class="order-item-meta">Order #{{ order.id }} &bull; {{ order.date }}</div>
+                        </div>
+                        <span class="order-item-status">{{ order.status }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="order-item">
+                        <div class="order-item-image" style="background: linear-gradient(135deg, #e8c4a0 0%, #d4956b 50%, #a0674a 100%);"></div>
+                        <div class="order-item-info">
+                            <div class="order-item-title">Abstract Horizon</div>
+                            <div class="order-item-artist">By Elena Morozova</div>
+                            <div class="order-item-meta">Order #SA-28471 &bull; Dec 15, 2024</div>
+                        </div>
+                        <span class="order-item-status">Delivered</span>
+                    </div>
+                    <div class="order-item">
+                        <div class="order-item-image" style="background: linear-gradient(135deg, #87ceeb 0%, #4682b4 50%, #2c5f7c 100%);"></div>
+                        <div class="order-item-info">
+                            <div class="order-item-title">Coastal Memories</div>
+                            <div class="order-item-artist">By James Chen</div>
+                            <div class="order-item-meta">Order #SA-27893 &bull; Nov 28, 2024</div>
+                        </div>
+                        <span class="order-item-status">Delivered</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

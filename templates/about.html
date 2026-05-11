@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+
+{% block title %}About Saatchi Art{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .about-page {
+        padding: 0 0 80px;
+    }
+
+    /* Hero */
+    .about-hero {
+        height: 380px;
+        background: linear-gradient(135deg, #2f2f2f 0%, #4a4a4a 40%, #6a6058 70%, #8a7e74 100%);
+        display: flex;
+        align-items: center;
+        text-align: center;
+    }
+
+    .about-hero-content {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 0 40px;
+        width: 100%;
+        color: #fff;
+    }
+
+    .about-hero-title {
+        font-family: var(--serif-font);
+        font-size: 2.75rem;
+        font-weight: 400;
+        margin-bottom: 16px;
+    }
+
+    .about-hero-subtitle {
+        font-size: 1.15rem;
+        opacity: 0.85;
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    /* Mission */
+    .about-section {
+        padding: 80px 0;
+    }
+
+    .about-section.alt-bg {
+        background: var(--bg-warm-gray);
+    }
+
+    .about-content {
+        max-width: 720px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .about-content h2 {
+        font-family: var(--serif-font);
+        font-size: 2rem;
+        font-weight: 400;
+        margin-bottom: 20px;
+    }
+
+    .about-content p {
+        font-size: 1rem;
+        line-height: 1.8;
+        color: var(--text-secondary);
+        margin-bottom: 16px;
+    }
+
+    /* Stats */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 32px;
+        max-width: 900px;
+        margin: 56px auto 0;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-value {
+        font-family: var(--serif-font);
+        font-size: 2.5rem;
+        font-weight: 400;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Values */
+    .values-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 40px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .value-card {
+        text-align: center;
+        padding: 32px 20px;
+    }
+
+    .value-icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 20px;
+        color: var(--text-primary);
+    }
+
+    .value-card h3 {
+        font-size: 1.1rem;
+        font-weight: 500;
+        margin-bottom: 12px;
+    }
+
+    .value-card p {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    /* Timeline */
+    .timeline {
+        max-width: 700px;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: var(--border-color);
+        transform: translateX(-50%);
+    }
+
+    .timeline-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 40px;
+        position: relative;
+    }
+
+    .timeline-item:nth-child(odd) {
+        flex-direction: row-reverse;
+        text-align: right;
+    }
+
+    .timeline-year {
+        width: 50%;
+        padding: 0 32px;
+        font-family: var(--serif-font);
+        font-size: 1.25rem;
+        color: var(--text-primary);
+    }
+
+    .timeline-content {
+        width: 50%;
+        padding: 0 32px;
+    }
+
+    .timeline-content p {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: 50%;
+        top: 4px;
+        width: 12px;
+        height: 12px;
+        background: var(--accent-black);
+        border-radius: 50%;
+        transform: translateX(-50%);
+    }
+
+    /* Press */
+    .press-logos {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 48px;
+        flex-wrap: wrap;
+        max-width: 800px;
+        margin: 40px auto 0;
+    }
+
+    .press-logo {
+        font-family: var(--serif-font);
+        font-size: 1.2rem;
+        color: var(--text-light);
+        font-style: italic;
+    }
+
+    /* CTA */
+    .about-cta {
+        text-align: center;
+        padding: 80px 0;
+        background: var(--accent-black);
+        color: #fff;
+    }
+
+    .about-cta h2 {
+        font-family: var(--serif-font);
+        font-size: 2rem;
+        font-weight: 400;
+        margin-bottom: 12px;
+    }
+
+    .about-cta p {
+        font-size: 1rem;
+        opacity: 0.7;
+        margin-bottom: 32px;
+    }
+
+    .about-cta .btn-primary {
+        background: #fff;
+        color: var(--accent-black);
+        border-color: #fff;
+    }
+
+    .about-cta .btn-primary:hover {
+        background: rgba(255,255,255,0.9);
+    }
+
+    @media (max-width: 992px) {
+        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        .values-grid { grid-template-columns: 1fr; gap: 24px; }
+    }
+
+    @media (max-width: 768px) {
+        .about-hero { height: 300px; }
+        .about-hero-title { font-size: 1.75rem; }
+        .about-hero-content { padding: 0 16px; }
+        .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+        .stat-value { font-size: 2rem; }
+        .timeline::before { left: 20px; }
+        .timeline-item, .timeline-item:nth-child(odd) {
+            flex-direction: column;
+            text-align: left;
+            padding-left: 40px;
+        }
+        .timeline-year, .timeline-content { width: 100%; padding: 0; }
+        .timeline-dot { left: 20px; }
+        .press-logos { gap: 24px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="about-hero">
+    <div class="about-hero-content">
+        <h1 class="about-hero-title">About Saatchi Art</h1>
+        <p class="about-hero-subtitle">The world's leading online art gallery, connecting people with original art from emerging and established artists worldwide.</p>
+    </div>
+</section>
+
+<!-- Mission -->
+<section class="about-section">
+    <div class="container">
+        <div class="about-content">
+            <h2>Our Mission</h2>
+            <p>We believe that original art has the power to transform lives and spaces. Our mission is to make it easy for everyone to discover, fall in love with, and own original artwork from talented artists around the globe.</p>
+            <p>Founded with the vision of creating a more accessible and inclusive art world, we connect art lovers directly with artists, removing traditional barriers and bringing extraordinary creativity to more people than ever before.</p>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-value">1.6M+</div>
+                <div class="stat-label">Original Artworks</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">110+</div>
+                <div class="stat-label">Countries</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">90K+</div>
+                <div class="stat-label">Artists</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">3M+</div>
+                <div class="stat-label">Art Lovers</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Values -->
+<section class="about-section alt-bg">
+    <div class="container">
+        <div class="about-content" style="margin-bottom: 48px;">
+            <h2>What We Stand For</h2>
+        </div>
+        <div class="values-grid">
+            <div class="value-card">
+                <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                <h3>Authenticity</h3>
+                <p>Every artwork on our platform is an original work, guaranteed authentic. We stand behind every piece with our quality assurance.</p>
+            </div>
+            <div class="value-card">
+                <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M2 12h20"></path>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+                <h3>Accessibility</h3>
+                <p>We make art accessible to all. With works at every price point and our art advisory service, everyone can find art they love.</p>
+            </div>
+            <div class="value-card">
+                <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <h3>Artist Support</h3>
+                <p>Artists keep up to 70% of every sale. We provide the platform, tools, and visibility they need to build sustainable creative careers.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Our Story Timeline -->
+<section class="about-section">
+    <div class="container">
+        <div class="about-content" style="margin-bottom: 48px;">
+            <h2>Our Story</h2>
+        </div>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-year">2012</div>
+                <div class="timeline-content">
+                    <p>Saatchi Art launches as an online gallery, building on the legacy of the Saatchi Gallery to bring original art to a global audience.</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2014</div>
+                <div class="timeline-content">
+                    <p>Reaches 500,000 original artworks and expands to serve collectors in over 80 countries worldwide.</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2017</div>
+                <div class="timeline-content">
+                    <p>Launches the Art Advisory service, providing personalized guidance to collectors at every level.</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2020</div>
+                <div class="timeline-content">
+                    <p>Surpasses 1 million original artworks. Introduces virtual room visualization technology.</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">Today</div>
+                <div class="timeline-content">
+                    <p>Home to over 1.6 million artworks from 90,000+ artists across 110+ countries, serving millions of art lovers worldwide.</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Press -->
+<section class="about-section alt-bg">
+    <div class="container">
+        <div class="about-content">
+            <h2>As Seen In</h2>
+        </div>
+        <div class="press-logos">
+            <span class="press-logo">The New York Times</span>
+            <span class="press-logo">Forbes</span>
+            <span class="press-logo">Architectural Digest</span>
+            <span class="press-logo">Vogue</span>
+            <span class="press-logo">Elle Decor</span>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="about-cta">
+    <div class="container">
+        <h2>Start Your Art Journey Today</h2>
+        <p>Discover original artworks from talented artists around the world.</p>
+        <a href="{{ url_for('index') }}" class="btn-primary">Explore Art</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+
+{% block title %}{{ artist.name|default('Elena Morozova') }} - Artist Profile{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .artist-profile-page {
+        padding: 0 0 80px;
+    }
+
+    /* Cover/Banner */
+    .artist-cover {
+        width: 100%;
+        height: 280px;
+        background: linear-gradient(135deg, #2c2c2c 0%, #4a4a4a 30%, #6a6a6a 60%, #8a7e74 100%);
+        position: relative;
+    }
+
+    /* Artist Header */
+    .artist-header {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 0 40px;
+        position: relative;
+        margin-top: -60px;
+        margin-bottom: 40px;
+    }
+
+    .artist-header-inner {
+        display: flex;
+        align-items: flex-end;
+        gap: 28px;
+    }
+
+    .artist-avatar {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #bfb5a8 0%, #d4cfc8 100%);
+        border: 4px solid #fff;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        flex-shrink: 0;
+    }
+
+    .artist-header-info {
+        padding-bottom: 8px;
+        flex: 1;
+    }
+
+    .artist-name {
+        font-family: var(--serif-font);
+        font-size: 2rem;
+        font-weight: 400;
+        margin-bottom: 4px;
+    }
+
+    .artist-location {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 16px;
+    }
+
+    .artist-stats {
+        display: flex;
+        gap: 32px;
+    }
+
+    .artist-stat {
+        text-align: center;
+    }
+
+    .artist-stat-value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        display: block;
+    }
+
+    .artist-stat-label {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .artist-header-actions {
+        display: flex;
+        gap: 12px;
+        padding-bottom: 12px;
+    }
+
+    .follow-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 28px;
+        background: var(--accent-black);
+        color: #fff;
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+        border: 1px solid var(--accent-black);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .follow-btn:hover {
+        background: #333;
+    }
+
+    .follow-btn.following {
+        background: #fff;
+        color: var(--accent-black);
+    }
+
+    .message-btn {
+        padding: 10px 20px;
+        background: #fff;
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        border: 1px solid var(--border-color);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .message-btn:hover {
+        border-color: var(--accent-black);
+    }
+
+    /* Artist Bio */
+    .artist-bio-section {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 0 40px;
+        margin-bottom: 48px;
+    }
+
+    .artist-bio {
+        max-width: 700px;
+        font-size: 0.95rem;
+        line-height: 1.8;
+        color: var(--text-secondary);
+    }
+
+    .artist-bio-toggle {
+        display: inline-block;
+        margin-top: 8px;
+        font-size: 0.85rem;
+        color: var(--text-primary);
+        text-decoration: underline;
+        cursor: pointer;
+        background: none;
+        border: none;
+    }
+
+    /* Portfolio Tabs */
+    .artist-tabs {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 0 40px;
+        border-bottom: 1px solid var(--border-light);
+        margin-bottom: 32px;
+    }
+
+    .artist-tabs-list {
+        display: flex;
+        gap: 32px;
+        list-style: none;
+    }
+
+    .artist-tabs-list li a {
+        display: block;
+        padding: 12px 0;
+        font-size: 0.9rem;
+        font-weight: 400;
+        color: var(--text-secondary);
+        border-bottom: 2px solid transparent;
+        transition: var(--transition);
+    }
+
+    .artist-tabs-list li a:hover {
+        text-decoration: none;
+        color: var(--text-primary);
+    }
+
+    .artist-tabs-list li a.active {
+        color: var(--text-primary);
+        border-bottom-color: var(--accent-black);
+        font-weight: 500;
+    }
+
+    /* Portfolio Grid */
+    .artist-portfolio {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 0 40px;
+    }
+
+    .portfolio-sort {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+    }
+
+    .portfolio-count {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    @media (max-width: 992px) {
+        .artist-header {
+            padding: 0 24px;
+        }
+
+        .artist-bio-section,
+        .artist-tabs,
+        .artist-portfolio {
+            padding: 0 24px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .artist-cover {
+            height: 180px;
+        }
+
+        .artist-header {
+            padding: 0 16px;
+            margin-top: -40px;
+        }
+
+        .artist-header-inner {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .artist-avatar {
+            width: 100px;
+            height: 100px;
+        }
+
+        .artist-stats {
+            justify-content: center;
+        }
+
+        .artist-header-actions {
+            justify-content: center;
+        }
+
+        .artist-bio-section,
+        .artist-tabs,
+        .artist-portfolio {
+            padding: 0 16px;
+        }
+
+        .artist-tabs-list {
+            gap: 20px;
+            overflow-x: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Cover Banner -->
+<div class="artist-cover"></div>
+
+<!-- Artist Header -->
+<div class="artist-header">
+    <div class="artist-header-inner">
+        <div class="artist-avatar"></div>
+        <div class="artist-header-info">
+            <h1 class="artist-name">{{ artist.name|default('Elena Morozova') }}</h1>
+            <p class="artist-location">{{ artist.location|default('Moscow, Russia') }}</p>
+            <div class="artist-stats">
+                <div class="artist-stat">
+                    <span class="artist-stat-value">{{ artist.artwork_count|default('47') }}</span>
+                    <span class="artist-stat-label">Artworks</span>
+                </div>
+                <div class="artist-stat">
+                    <span class="artist-stat-value">{{ artist.sales_count|default('124') }}</span>
+                    <span class="artist-stat-label">Sales</span>
+                </div>
+                <div class="artist-stat">
+                    <span class="artist-stat-value">{{ artist.followers_count|default('2.1K') }}</span>
+                    <span class="artist-stat-label">Followers</span>
+                </div>
+            </div>
+        </div>
+        <div class="artist-header-actions">
+            <button class="follow-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Follow
+            </button>
+            <button class="message-btn">Message</button>
+        </div>
+    </div>
+</div>
+
+<!-- Artist Bio -->
+<div class="artist-bio-section">
+    <p class="artist-bio">
+        {{ artist.bio|default('Elena Morozova is a contemporary abstract painter whose work explores the intersection of light, color, and landscape. Born in Moscow in 1985, she studied at the Moscow State Academic Art Institute before relocating to her studio in the countryside, where the vast Russian landscapes became her primary source of inspiration. Her work has been exhibited in galleries across Europe and the United States, and is held in numerous private collections worldwide.') }}
+    </p>
+    <button class="artist-bio-toggle">Read more</button>
+</div>
+
+<!-- Tabs -->
+<div class="artist-tabs">
+    <ul class="artist-tabs-list">
+        <li><a href="#" class="active">Artworks</a></li>
+        <li><a href="#">Collections</a></li>
+        <li><a href="#">About</a></li>
+    </ul>
+</div>
+
+<!-- Portfolio -->
+<div class="artist-portfolio">
+    <div class="portfolio-sort">
+        <span class="portfolio-count">{{ artist.artwork_count|default('47') }} artworks</span>
+        <select class="sort-select" name="sort">
+            <option value="newest">Newest</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="popular">Most Popular</option>
+        </select>
+    </div>
+
+    <div class="artwork-grid">
+        {% if artworks %}
+            {% for artwork in artworks %}
+            <div class="artwork-card">
+                <a href="{{ url_for('artwork_detail', artwork_id=artwork.id) }}">
+                    <div class="artwork-card-image" style="background: {{ artwork.placeholder_gradient }};">
+                        <div class="placeholder-art">{{ artwork.dimensions }}</div>
+                    </div>
+                </a>
+                <div class="artwork-card-favorite" title="Add to Favorites">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </div>
+                <div class="artwork-card-info">
+                    <div class="artwork-card-title">{{ artwork.title }}</div>
+                    <div class="artwork-card-price">${{ '{:,.0f}'.format(artwork.price) }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            {% set portfolio_works = [
+                {'title': 'Abstract Horizon', 'price': '3,200', 'gradient': 'linear-gradient(135deg, #e8c4a0 0%, #d4956b 50%, #a0674a 100%)', 'dim': '36 x 48 in'},
+                {'title': 'Morning Glow', 'price': '2,800', 'gradient': 'linear-gradient(135deg, #f7dc6f 0%, #f0b27a 50%, #e59866 100%)', 'dim': '30 x 40 in'},
+                {'title': 'Distant Shores', 'price': '3,600', 'gradient': 'linear-gradient(135deg, #85c1e9 0%, #5dade2 50%, #2e86c1 100%)', 'dim': '36 x 48 in'},
+                {'title': 'Amber Field', 'price': '2,200', 'gradient': 'linear-gradient(135deg, #d4ac6e 0%, #c49a5c 50%, #a0784a 100%)', 'dim': '24 x 30 in'},
+                {'title': 'Twilight Series II', 'price': '4,100', 'gradient': 'linear-gradient(135deg, #4a235a 0%, #6c3483 50%, #a569bd 100%)', 'dim': '40 x 50 in'},
+                {'title': 'Coastal Fragment', 'price': '1,950', 'gradient': 'linear-gradient(135deg, #5dade2 0%, #2980b9 50%, #1a5276 100%)', 'dim': '20 x 24 in'},
+                {'title': 'Earth Tones No. 3', 'price': '2,600', 'gradient': 'linear-gradient(135deg, #b8956a 0%, #a0784a 50%, #7d5a36 100%)', 'dim': '30 x 36 in'},
+                {'title': 'Silent Valley', 'price': '5,400', 'gradient': 'linear-gradient(135deg, #2c3e50 0%, #34495e 50%, #5d6d7e 100%)', 'dim': '48 x 60 in'}
+            ] %}
+            {% for art in portfolio_works %}
+            <div class="artwork-card">
+                <a href="{{ url_for('artwork_detail', artwork_id=loop.index) }}">
+                    <div class="artwork-card-image" style="background: {{ art.gradient }};">
+                        <div class="placeholder-art">{{ art.dim }}</div>
+                    </div>
+                </a>
+                <div class="artwork-card-favorite" title="Add to Favorites">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </div>
+                <div class="artwork-card-info">
+                    <div class="artwork-card-title">{{ art.title }}</div>
+                    <div class="artwork-card-price">${{ art.price }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        <span class="active">1</span>
+        <a href="?page=2">2</a>
+        <a href="?page=3">3</a>
+        <a href="?page=2">&raquo;</a>
+    </div>
+</div>
+{% endblock %}

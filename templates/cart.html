@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .cart-page {
+        padding: 40px 0 80px;
+    }
+
+    .cart-title {
+        font-family: var(--serif-font);
+        font-size: 2rem;
+        font-weight: 400;
+        margin-bottom: 8px;
+    }
+
+    .cart-count-text {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 40px;
+    }
+
+    .cart-layout {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 48px;
+        align-items: start;
+    }
+
+    /* Cart Items */
+    .cart-items {
+        border-top: 1px solid var(--border-light);
+    }
+
+    .cart-item {
+        display: flex;
+        gap: 24px;
+        padding: 24px 0;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .cart-item-image {
+        width: 140px;
+        height: 170px;
+        flex-shrink: 0;
+        border-radius: 2px;
+        position: relative;
+    }
+
+    .cart-item-image .placeholder-art {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        color: rgba(255,255,255,0.6);
+        opacity: 0;
+    }
+
+    .cart-item-details {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .cart-item-title {
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .cart-item-artist {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+    }
+
+    .cart-item-artist a {
+        color: var(--text-secondary);
+    }
+
+    .cart-item-artist a:hover {
+        color: var(--accent-black);
+    }
+
+    .cart-item-meta {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        margin-bottom: auto;
+    }
+
+    .cart-item-actions {
+        display: flex;
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    .cart-item-actions button {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        background: none;
+        border: none;
+        cursor: pointer;
+        text-decoration: underline;
+        padding: 0;
+    }
+
+    .cart-item-actions button:hover {
+        color: var(--accent-black);
+    }
+
+    .cart-item-actions .remove-btn {
+        color: #c0392b;
+    }
+
+    .cart-item-price {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        text-align: right;
+        flex-shrink: 0;
+    }
+
+    /* Order Summary */
+    .order-summary {
+        background: var(--bg-warm-gray);
+        padding: 32px;
+        border-radius: 4px;
+        position: sticky;
+        top: 120px;
+    }
+
+    .order-summary h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 0.9rem;
+    }
+
+    .summary-row .label {
+        color: var(--text-secondary);
+    }
+
+    .summary-row .value {
+        font-weight: 500;
+    }
+
+    .summary-row.total {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-color);
+        font-size: 1.1rem;
+    }
+
+    .summary-row.total .label {
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .summary-row.total .value {
+        font-weight: 600;
+    }
+
+    .shipping-note {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        margin-top: 8px;
+        margin-bottom: 24px;
+    }
+
+    .checkout-btn {
+        width: 100%;
+        display: block;
+        text-align: center;
+        margin-bottom: 12px;
+    }
+
+    .continue-shopping {
+        display: block;
+        text-align: center;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        text-decoration: underline;
+    }
+
+    /* Empty Cart */
+    .cart-empty {
+        text-align: center;
+        padding: 80px 20px;
+    }
+
+    .cart-empty svg {
+        width: 80px;
+        height: 80px;
+        color: var(--text-light);
+        margin-bottom: 24px;
+    }
+
+    .cart-empty h3 {
+        font-family: var(--serif-font);
+        font-size: 1.5rem;
+        font-weight: 400;
+        margin-bottom: 12px;
+    }
+
+    .cart-empty p {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        margin-bottom: 32px;
+    }
+
+    @media (max-width: 992px) {
+        .cart-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .order-summary {
+            position: static;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .cart-item {
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .cart-item-image {
+            width: 100%;
+            height: 200px;
+        }
+
+        .cart-item-price {
+            text-align: left;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container cart-page">
+    <h1 class="cart-title">Shopping Cart</h1>
+
+    {% if cart_items is defined and cart_items|length > 0 %}
+    <p class="cart-count-text">{{ cart_items|length }} {{ 'item' if cart_items|length == 1 else 'items' }} in your cart</p>
+
+    <div class="cart-layout">
+        <!-- Cart Items -->
+        <div class="cart-items">
+            {% for item in cart_items %}
+            <div class="cart-item">
+                <div class="cart-item-image" style="background: {{ item.placeholder_gradient }};">
+                    <div class="placeholder-art">{{ item.dimensions }}</div>
+                </div>
+                <div class="cart-item-details">
+                    <div class="cart-item-title">{{ item.title }}</div>
+                    <div class="cart-item-artist">By <a href="{{ url_for('artist_profile', artist_id=item.artist_id) }}">{{ item.artist_name }}</a></div>
+                    <div class="cart-item-meta">{{ item.medium }} &bull; {{ item.dimensions }}</div>
+                    <div class="cart-item-actions">
+                        <form action="{{ url_for('cart_remove', item_id=item.cart_item_id) }}" method="POST" style="display:inline;">
+                            <button type="submit" class="remove-btn">Remove</button>
+                        </form>
+                        <form action="{{ url_for('favorites_add', artwork_id=item.id) }}" method="POST" style="display:inline;">
+                            <button type="submit">Move to Favorites</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="cart-item-price">${{ '{:,.0f}'.format(item.price) }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Order Summary -->
+        <div class="order-summary">
+            <h3>Order Summary</h3>
+            <div class="summary-row">
+                <span class="label">Subtotal</span>
+                <span class="value">${{ subtotal|default('6,000') }}</span>
+            </div>
+            <div class="summary-row">
+                <span class="label">Shipping</span>
+                <span class="value">{{ shipping|default('Free') }}</span>
+            </div>
+            <div class="summary-row">
+                <span class="label">Tax</span>
+                <span class="value">Calculated at checkout</span>
+            </div>
+            <div class="summary-row total">
+                <span class="label">Estimated Total</span>
+                <span class="value">${{ total|default('6,000') }}</span>
+            </div>
+            <p class="shipping-note">Free shipping on orders over $1,000</p>
+            <a href="#" class="btn-primary checkout-btn">Proceed to Checkout</a>
+            <a href="{{ url_for('index') }}" class="continue-shopping">Continue Shopping</a>
+        </div>
+    </div>
+    {% else %}
+    <!-- Empty Cart State -->
+    <div class="cart-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+        <h3>Your cart is empty</h3>
+        <p>Discover original artworks from talented artists around the world.</p>
+        <a href="{{ url_for('index') }}" class="btn-primary">Continue Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

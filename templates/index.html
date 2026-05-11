@@ -1,0 +1,539 @@
+{% extends "base.html" %}
+
+{% block title %}Original Art for Sale{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* Hero Section */
+    .hero-section {
+        position: relative;
+        height: 520px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #2c2c2c 0%, #4a4440 40%, #8a7e74 70%, #bfb5a8 100%);
+    }
+
+    .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.25);
+        display: flex;
+        align-items: center;
+    }
+
+    .hero-content {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 0 40px;
+        width: 100%;
+        color: #fff;
+    }
+
+    .hero-tag {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 16px;
+        opacity: 0.9;
+    }
+
+    .hero-title {
+        font-family: var(--serif-font);
+        font-size: 3rem;
+        font-weight: 400;
+        line-height: 1.2;
+        margin-bottom: 16px;
+        max-width: 600px;
+    }
+
+    .hero-subtitle {
+        font-size: 1.1rem;
+        font-weight: 300;
+        margin-bottom: 32px;
+        max-width: 500px;
+        opacity: 0.9;
+        line-height: 1.5;
+    }
+
+    .hero-btn {
+        display: inline-block;
+        background: #fff;
+        color: var(--accent-black);
+        padding: 14px 36px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        transition: var(--transition);
+    }
+
+    .hero-btn:hover {
+        background: var(--accent-black);
+        color: #fff;
+        text-decoration: none;
+    }
+
+    /* Category Cards */
+    .categories-section {
+        padding: 64px 0;
+        background: #fff;
+    }
+
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 20px;
+    }
+
+    .category-card {
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .category-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .category-card-image {
+        width: 100%;
+        padding-top: 100%;
+        border-radius: 4px;
+        margin-bottom: 12px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .category-card-image .cat-placeholder {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+    }
+
+    .cat-paintings { background: linear-gradient(145deg, #c9a96e 0%, #d4b88a 50%, #e8d5b5 100%); }
+    .cat-photography { background: linear-gradient(145deg, #4a5568 0%, #718096 50%, #a0aec0 100%); }
+    .cat-sculpture { background: linear-gradient(145deg, #9c8b7a 0%, #b5a495 50%, #d4c8bb 100%); }
+    .cat-drawings { background: linear-gradient(145deg, #5a5a5a 0%, #8a8a8a 50%, #c4c4c4 100%); }
+    .cat-prints { background: linear-gradient(145deg, #7b6b5d 0%, #a0917e 50%, #c8beb0 100%); }
+    .cat-collage { background: linear-gradient(145deg, #6b7a5a 0%, #8a9c78 50%, #b0c4a0 100%); }
+
+    .category-card-name {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+
+    /* Trending Section */
+    .trending-section {
+        padding: 0 0 64px;
+        background: #fff;
+    }
+
+    /* New This Week */
+    .new-this-week {
+        padding: 64px 0;
+        background: var(--bg-warm-gray);
+    }
+
+    /* Curated Collections */
+    .collections-section {
+        padding: 64px 0;
+    }
+
+    .collection-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+    }
+
+    .collection-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .collection-card-image {
+        width: 100%;
+        padding-top: 65%;
+        position: relative;
+    }
+
+    .collection-card-image .coll-placeholder {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+    }
+
+    .coll-abstract { background: linear-gradient(135deg, #e74c3c 0%, #f39c12 50%, #3498db 100%); }
+    .coll-minimalist { background: linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 50%, #95a5a6 100%); }
+    .coll-landscape { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 30%, #87ceeb 70%, #3498db 100%); }
+
+    .collection-card-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        padding: 24px;
+        background: linear-gradient(transparent, rgba(0,0,0,0.7));
+        color: #fff;
+    }
+
+    .collection-card-title {
+        font-family: var(--serif-font);
+        font-size: 1.25rem;
+        font-weight: 400;
+        margin-bottom: 4px;
+    }
+
+    .collection-card-count {
+        font-size: 0.8rem;
+        opacity: 0.8;
+    }
+
+    .collection-card:hover .coll-placeholder {
+        transform: scale(1.03);
+        transition: transform 0.4s ease;
+    }
+
+    /* Newsletter */
+    .newsletter-section {
+        padding: 80px 0;
+        background: var(--accent-black);
+        color: #fff;
+        text-align: center;
+    }
+
+    .newsletter-title {
+        font-family: var(--serif-font);
+        font-size: 2rem;
+        font-weight: 400;
+        margin-bottom: 12px;
+    }
+
+    .newsletter-subtitle {
+        font-size: 1rem;
+        color: rgba(255,255,255,0.7);
+        margin-bottom: 32px;
+    }
+
+    .newsletter-form {
+        display: flex;
+        max-width: 480px;
+        margin: 0 auto;
+        gap: 0;
+    }
+
+    .newsletter-form input {
+        flex: 1;
+        padding: 14px 20px;
+        border: 1px solid rgba(255,255,255,0.3);
+        background: rgba(255,255,255,0.1);
+        color: #fff;
+        font-size: 0.9rem;
+        border-radius: 0;
+    }
+
+    .newsletter-form input::placeholder {
+        color: rgba(255,255,255,0.5);
+    }
+
+    .newsletter-form button {
+        padding: 14px 28px;
+        background: #fff;
+        color: var(--accent-black);
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: 1px solid #fff;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .newsletter-form button:hover {
+        background: rgba(255,255,255,0.9);
+    }
+
+    /* Featured Artist */
+    .featured-artist-section {
+        padding: 64px 0;
+        background: var(--bg-warm-gray);
+    }
+
+    .featured-artist-card {
+        display: flex;
+        align-items: center;
+        gap: 48px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .featured-artist-avatar {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #d4a574 0%, #c9956b 100%);
+        flex-shrink: 0;
+    }
+
+    .featured-artist-info h3 {
+        font-family: var(--serif-font);
+        font-size: 1.5rem;
+        margin-bottom: 4px;
+    }
+
+    .featured-artist-info .artist-location {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 16px;
+    }
+
+    .featured-artist-info .artist-bio {
+        font-size: 0.95rem;
+        line-height: 1.7;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .hero-title { font-size: 2.25rem; }
+        .category-grid { grid-template-columns: repeat(3, 1fr); }
+        .collection-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+        .hero-section { height: 400px; }
+        .hero-title { font-size: 1.75rem; }
+        .hero-subtitle { font-size: 0.95rem; }
+        .hero-content { padding: 0 16px; }
+        .category-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .collection-grid { grid-template-columns: 1fr; }
+        .featured-artist-card { flex-direction: column; text-align: center; gap: 24px; }
+        .featured-artist-avatar { width: 150px; height: 150px; }
+        .newsletter-form { flex-direction: column; padding: 0 16px; }
+    }
+
+    @media (max-width: 480px) {
+        .category-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-overlay">
+        <div class="hero-content">
+            <div class="hero-tag">Featured Collection</div>
+            <h1 class="hero-title">{{ hero.title|default('Discover Original Art From Leading Artists') }}</h1>
+            <p class="hero-subtitle">{{ hero.subtitle|default('Explore over 1.6 million original paintings, photographs, sculptures and more from artists around the world.') }}</p>
+            <a href="{{ url_for('collections') }}" class="hero-btn">Explore Now</a>
+        </div>
+    </div>
+</section>
+
+<!-- Browse by Category -->
+<section class="categories-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Browse by Category</h2>
+        </div>
+        <div class="category-grid">
+            {% set categories = [
+                {'name': 'Paintings', 'slug': 'paintings', 'class': 'cat-paintings'},
+                {'name': 'Photography', 'slug': 'photography', 'class': 'cat-photography'},
+                {'name': 'Sculpture', 'slug': 'sculpture', 'class': 'cat-sculpture'},
+                {'name': 'Drawings', 'slug': 'drawings', 'class': 'cat-drawings'},
+                {'name': 'Prints', 'slug': 'prints', 'class': 'cat-prints'},
+                {'name': 'Collage', 'slug': 'collage', 'class': 'cat-collage'}
+            ] %}
+            {% for cat in categories %}
+            <a href="{{ url_for('category', slug=cat.slug) }}" class="category-card">
+                <div class="category-card-image">
+                    <div class="cat-placeholder {{ cat.class }}"></div>
+                </div>
+                <div class="category-card-name">{{ cat.name }}</div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Trending Now -->
+<section class="trending-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Trending Now</h2>
+            <a href="#" class="section-link">View All</a>
+        </div>
+        <div class="artwork-grid">
+            {% if trending_artworks %}
+                {% for artwork in trending_artworks[:8] %}
+                <div class="artwork-card">
+                    <a href="{{ url_for('artwork_detail', artwork_id=artwork.id) }}">
+                        <div class="artwork-card-image" style="background: {{ artwork.placeholder_gradient }};">
+                            <div class="placeholder-art">{{ artwork.dimensions }}</div>
+                        </div>
+                    </a>
+                    <div class="artwork-card-favorite" title="Add to Favorites">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </div>
+                    <div class="artwork-card-info">
+                        <div class="artwork-card-title">{{ artwork.title }}</div>
+                        <div class="artwork-card-artist"><a href="{{ url_for('artist_profile', artist_id=artwork.artist_id) }}">{{ artwork.artist_name }}</a></div>
+                        <div class="artwork-card-price">${{ '{:,.0f}'.format(artwork.price) }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                {% set placeholder_artworks = [
+                    {'title': 'Abstract Horizon', 'artist': 'Elena Morozova', 'price': '3,200', 'gradient': 'linear-gradient(135deg, #e8c4a0 0%, #d4956b 50%, #a0674a 100%)', 'dim': '36 x 48 in'},
+                    {'title': 'Coastal Memories', 'artist': 'James Chen', 'price': '2,800', 'gradient': 'linear-gradient(135deg, #87ceeb 0%, #4682b4 50%, #2c5f7c 100%)', 'dim': '30 x 40 in'},
+                    {'title': 'Urban Fragments', 'artist': 'Sofia Andersson', 'price': '4,500', 'gradient': 'linear-gradient(135deg, #4a4a4a 0%, #7a7a7a 40%, #b0a090 100%)', 'dim': '40 x 60 in'},
+                    {'title': 'Ethereal Light', 'artist': 'David Park', 'price': '1,950', 'gradient': 'linear-gradient(135deg, #f5e6d3 0%, #e8d5c0 50%, #d4c4aa 100%)', 'dim': '24 x 30 in'},
+                    {'title': 'Garden Series No. 7', 'artist': 'Maria Santos', 'price': '5,100', 'gradient': 'linear-gradient(135deg, #6b8e23 0%, #9acd32 50%, #c5e17a 100%)', 'dim': '48 x 48 in'},
+                    {'title': 'Nocturne in Blue', 'artist': 'Thomas Wright', 'price': '2,400', 'gradient': 'linear-gradient(135deg, #191970 0%, #000080 50%, #4169e1 100%)', 'dim': '30 x 36 in'},
+                    {'title': 'Composition VIII', 'artist': 'Yuki Tanaka', 'price': '3,800', 'gradient': 'linear-gradient(135deg, #dc143c 0%, #ff6347 40%, #ffa07a 100%)', 'dim': '36 x 36 in'},
+                    {'title': 'Still Morning', 'artist': 'Anna Kowalski', 'price': '1,600', 'gradient': 'linear-gradient(135deg, #deb887 0%, #c9a96e 50%, #b8956a 100%)', 'dim': '20 x 24 in'}
+                ] %}
+                {% for art in placeholder_artworks %}
+                <div class="artwork-card">
+                    <a href="{{ url_for('artwork_detail', artwork_id=loop.index) }}">
+                        <div class="artwork-card-image" style="background: {{ art.gradient }};">
+                            <div class="placeholder-art">{{ art.dim }}</div>
+                        </div>
+                    </a>
+                    <div class="artwork-card-favorite" title="Add to Favorites">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </div>
+                    <div class="artwork-card-info">
+                        <div class="artwork-card-title">{{ art.title }}</div>
+                        <div class="artwork-card-artist"><a href="{{ url_for('artist_profile', artist_id=loop.index) }}">{{ art.artist }}</a></div>
+                        <div class="artwork-card-price">${{ art.price }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- New This Week -->
+<section class="new-this-week">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">New This Week</h2>
+            <a href="#" class="section-link">View All</a>
+        </div>
+        <div class="artwork-grid">
+            {% if new_artworks %}
+                {% for artwork in new_artworks[:4] %}
+                <div class="artwork-card">
+                    <a href="{{ url_for('artwork_detail', artwork_id=artwork.id) }}">
+                        <div class="artwork-card-image" style="background: {{ artwork.placeholder_gradient }};">
+                            <div class="placeholder-art">{{ artwork.dimensions }}</div>
+                        </div>
+                    </a>
+                    <div class="artwork-card-favorite" title="Add to Favorites">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </div>
+                    <div class="artwork-card-info">
+                        <div class="artwork-card-title">{{ artwork.title }}</div>
+                        <div class="artwork-card-artist"><a href="{{ url_for('artist_profile', artist_id=artwork.artist_id) }}">{{ artwork.artist_name }}</a></div>
+                        <div class="artwork-card-price">${{ '{:,.0f}'.format(artwork.price) }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                {% set new_works = [
+                    {'title': 'Emergence', 'artist': 'Lucia Fernandez', 'price': '2,100', 'gradient': 'linear-gradient(135deg, #ff8c69 0%, #ff6b6b 50%, #c44569 100%)', 'dim': '30 x 40 in'},
+                    {'title': 'Quiet Reflection', 'artist': 'Henrik Larsson', 'price': '3,600', 'gradient': 'linear-gradient(135deg, #dfe6e9 0%, #b2bec3 50%, #636e72 100%)', 'dim': '36 x 48 in'},
+                    {'title': 'Pathway', 'artist': 'Aisha Patel', 'price': '1,800', 'gradient': 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ff9a9e 100%)', 'dim': '24 x 36 in'},
+                    {'title': 'The Space Between', 'artist': 'Marcus Johnson', 'price': '4,200', 'gradient': 'linear-gradient(135deg, #2d3436 0%, #636e72 50%, #b2bec3 100%)', 'dim': '48 x 60 in'}
+                ] %}
+                {% for art in new_works %}
+                <div class="artwork-card">
+                    <a href="{{ url_for('artwork_detail', artwork_id=loop.index + 8) }}">
+                        <div class="artwork-card-image" style="background: {{ art.gradient }};">
+                            <div class="placeholder-art">{{ art.dim }}</div>
+                        </div>
+                    </a>
+                    <div class="artwork-card-favorite" title="Add to Favorites">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </div>
+                    <div class="artwork-card-info">
+                        <div class="artwork-card-title">{{ art.title }}</div>
+                        <div class="artwork-card-artist"><a href="{{ url_for('artist_profile', artist_id=loop.index + 8) }}">{{ art.artist }}</a></div>
+                        <div class="artwork-card-price">${{ art.price }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Curated Collections -->
+<section class="collections-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Curated Collections</h2>
+            <a href="{{ url_for('collections') }}" class="section-link">View All Collections</a>
+        </div>
+        <div class="collection-grid">
+            {% if curated_collections %}
+                {% for collection in curated_collections[:3] %}
+                <a href="{{ url_for('collection_detail', collection_id=collection.id) }}" class="collection-card">
+                    <div class="collection-card-image" style="background: {{ collection.placeholder_gradient }};">
+                        <div class="coll-placeholder"></div>
+                    </div>
+                    <div class="collection-card-overlay">
+                        <div class="collection-card-title">{{ collection.name }}</div>
+                        <div class="collection-card-count">{{ collection.count }} artworks</div>
+                    </div>
+                </a>
+                {% endfor %}
+            {% else %}
+                {% set collections_data = [
+                    {'name': 'Bold Abstracts', 'count': '124', 'class': 'coll-abstract'},
+                    {'name': 'Minimalist Living', 'count': '86', 'class': 'coll-minimalist'},
+                    {'name': 'Landscape Dreams', 'count': '152', 'class': 'coll-landscape'}
+                ] %}
+                {% for coll in collections_data %}
+                <a href="{{ url_for('collection_detail', collection_id=loop.index) }}" class="collection-card">
+                    <div class="collection-card-image">
+                        <div class="coll-placeholder {{ coll.class }}"></div>
+                    </div>
+                    <div class="collection-card-overlay">
+                        <div class="collection-card-title">{{ coll.name }}</div>
+                        <div class="collection-card-count">{{ coll.count }} artworks</div>
+                    </div>
+                </a>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter Signup -->
+<section class="newsletter-section">
+    <div class="container">
+        <h2 class="newsletter-title">Stay Inspired</h2>
+        <p class="newsletter-subtitle">Get the latest art trends, new arrivals, and exclusive offers delivered to your inbox.</p>
+        <form class="newsletter-form" action="#" method="POST">
+            <input type="email" placeholder="Enter your email address" required>
+            <button type="submit">Subscribe</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
